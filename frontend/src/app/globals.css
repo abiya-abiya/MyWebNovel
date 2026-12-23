@@ -24,6 +24,11 @@ body {
   line-height: 1.6;
 }
 
+/* The page behind an open panel must not scroll. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
 a {
   color: var(--good);
 }

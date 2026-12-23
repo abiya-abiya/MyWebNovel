@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<p>All works of <strong>{{ remove }}</strong> will belong to <strong>{{ keep }}</strong>.</p>
+<p>Then the profile <strong>{{ remove }}</strong> is deleted. You cannot undo this.</p>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="{{ action_name }}" value="{{ keep.pk }}">
+  <input type="hidden" name="{{ action_name }}" value="{{ remove.pk }}">
+  <input type="hidden" name="action" value="merge">
+  <input type="hidden" name="confirmed" value="yes">
+  <input type="submit" value="Merge">
+  <a href="{% url 'admin:accounts_profile_changelist' %}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,5 +1,6 @@
 """Django settings. Everything secret or machine-specific comes from .env."""
 
+import sys
 from datetime import timedelta
 from pathlib import Path
 
@@ -12,6 +13,7 @@ environ.Env.read_env(BASE_DIR / ".env")
 
 # DEBUG is off unless .env turns it on, so a missing setting is safe in production.
 DEBUG = env.bool("DEBUG", default=False)
+TESTING = "test" in sys.argv
 SECRET_KEY = env("SECRET_KEY")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
 
@@ -27,6 +29,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.novels",
+    "apps.community",
 ]
 
 MIDDLEWARE = [
@@ -74,6 +77,29 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Proof of rights. No address on the website opens this folder.
+PRIVATE_ROOT = BASE_DIR / "private"
+# Covers and profile pictures. Everybody can open this folder.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+STORAGES = {
+    # Tests must not leave files on the computer.
+    "default": {"BACKEND": f"django.core.files.storage.{'InMemoryStorage' if TESTING else 'FileSystemStorage'}"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
+# Request limits are counted here. In production every Django process must share one cache (Redis).
+CACHES = {"default": env.cache_url("CACHE_URL", default="locmemcache://" if DEBUG else env.NOTSET)}
+
+# Celery: Django writes a job into Redis, and a separate program (the worker) does it.
+CELERY_BROKER_URL = env("REDIS_URL", default="redis://127.0.0.1:6379/0" if DEBUG else env.NOTSET)
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TASK_ALWAYS_EAGER = TESTING  # Tests do each job at once, without Redis.
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+# When Redis is down, a visitor must not wait long for an answer.
+CELERY_BROKER_TRANSPORT_OPTIONS = {"socket_connect_timeout": 2, "socket_timeout": 10}
+CELERY_TASK_PUBLISH_RETRY = False
 
 # Login tokens. In production .env must give a key; it is not the same as SECRET_KEY.
 JWT_SECRET_KEY = env("JWT_SECRET_KEY", default=f"{SECRET_KEY}-jwt-for-development" if DEBUG else env.NOTSET)
@@ -88,7 +114,7 @@ VERIFY_EMAIL_LIFETIME = timedelta(days=3)
 CHANGE_EMAIL_LIFETIME = timedelta(days=1)
 PASSWORD_RESET_TIMEOUT = 60 * 60  # seconds
 
-# In development, emails are printed in the backend terminal.
+# In development, emails are printed in the terminal of the Celery worker.
 vars().update(env.email_url("EMAIL_URL", default="consolemail://" if DEBUG else env.NOTSET))
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="MyWebNovel <noreply@localhost>")
 
@@ -113,6 +139,10 @@ REST_FRAMEWORK = {
         "email-link": "30/minute",
         "check-password": "10/minute",
         "create": "30/hour",
+        "upload": "60/hour",
+        "comment": "20/minute",
+        "like": "60/minute",
+        "report": "10/hour",
     },
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
@@ -127,6 +157,8 @@ SPECTACULAR_SETTINGS = {
         "NovelStatusEnum": "apps.novels.models.Novel.Status",
         "EditionStateEnum": "apps.novels.models.Edition.State",
         "ChapterStateEnum": "apps.novels.models.Chapter.State",
+        "ReportReasonEnum": "apps.community.models.Report.Reason",
+        "NotificationTypeEnum": "apps.community.models.Notification.Type",
     },
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
 }

@@ -41,6 +41,11 @@ export default async function SiteLayout({ children, params }: Props) {
               <LanguageSwitch />
             </header>
             <main className={styles.main}>{children}</main>
+            <footer className={styles.footer}>
+              <Link href="/terms">{t("terms")}</Link>
+              <Link href="/privacy">{t("privacy")}</Link>
+              <Link href="/copyright">{t("copyright")}</Link>
+            </footer>
           </AuthProvider>
         </NextIntlClientProvider>
       </body>

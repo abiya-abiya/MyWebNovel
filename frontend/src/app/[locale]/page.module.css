@@ -1,26 +1,6 @@
 .title {
-  margin: 0 0 1rem;
-  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.625rem, 6vw, 2.25rem);
   line-height: 1.2;
   text-wrap: balance;
-}
-
-.text {
-  margin: 0 0 2rem;
-  color: var(--muted);
-  font-size: 1.0625rem;
-}
-
-.good,
-.bad {
-  margin: 0;
-  font-weight: 600;
-}
-
-.good {
-  color: var(--good);
-}
-
-.bad {
-  color: var(--bad);
 }

@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { api, type LoginAnswer } from "@/lib/api-client";
 import { useAuth } from "../AuthProvider";
+import { DeleteAccount } from "./DeleteAccount";
 import { Field, Form } from "./Form";
 import formStyles from "./Form.module.css";
+import { ProfileSettings } from "./ProfileSettings";
 import styles from "./account.module.css";
 
 export function AccountSettings() {
@@ -40,6 +42,8 @@ export function AccountSettings() {
           <ResendButton />
         </section>
       )}
+
+      <ProfileSettings slug={user.profile.slug} />
 
       <section className={styles.section}>
         <h2>{t("passwordTitle")}</h2>
@@ -119,6 +123,8 @@ export function AccountSettings() {
           </p>
         )}
       </section>
+
+      <DeleteAccount />
     </>
   );
 }

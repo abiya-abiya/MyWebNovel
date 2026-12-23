@@ -1,11 +1,9 @@
-import logging
-
 from django.conf import settings
 from django.core.mail import send_mail
 
-from . import email_links
+from apps.core.queue import start
 
-logger = logging.getLogger(__name__)
+from . import email_links
 
 # {name} is the username, {link} is the page to open, {new_email} is the new address.
 TEXTS = {
@@ -60,6 +58,40 @@ TEXTS = {
             "Ссылка действует 1 день. Если вы этого не просили, не обращайте внимания на это письмо.",
         ),
     },
+    "approved": {
+        "uz": (
+            "Asaringiz tasdiqlandi",
+            "Salom, {name}!\n\n“{title}” asari tasdiqlandi va endi hammaga ochiq. Boblarni oʻzingiz chop eta olasiz:"
+            "\n\n{link}",
+        ),
+        "en": (
+            "Your work was approved",
+            "Hello, {name}!\n\n“{title}” was approved and is public now. You can publish its chapters yourself:"
+            "\n\n{link}",
+        ),
+        "ru": (
+            "Ваша работа одобрена",
+            "Здравствуйте, {name}!\n\nРабота «{title}» одобрена и теперь видна всем. Главы вы можете публиковать сами:"
+            "\n\n{link}",
+        ),
+    },
+    "rejected": {
+        "uz": (
+            "Asaringiz tasdiqlanmadi",
+            "Salom, {name}!\n\n“{title}” asari hozircha tasdiqlanmadi. Sababi:\n\n{reason}\n\n"
+            "Asarni tuzatib, qayta yuborishingiz mumkin:\n\n{link}",
+        ),
+        "en": (
+            "Your work was not approved",
+            "Hello, {name}!\n\n“{title}” was not approved yet. The reason:\n\n{reason}\n\n"
+            "You can fix it and send it again:\n\n{link}",
+        ),
+        "ru": (
+            "Ваша работа не одобрена",
+            "Здравствуйте, {name}!\n\nРабота «{title}» пока не одобрена. Причина:\n\n{reason}\n\n"
+            "Вы можете исправить её и отправить снова:\n\n{link}",
+        ),
+    },
     "changed": {
         "uz": (
             "Emailingiz oʻzgartirildi",
@@ -80,14 +112,10 @@ TEXTS = {
 }
 
 
-def _send(kind, user, to, **values):
-    subject, body = TEXTS[kind][user.site_language]
-    try:
-        send_mail(subject, body.format(name=user.username, **values), None, [to])
-    except Exception:
-        # The account is already saved, and the person can ask for the email again.
-        # Celery will send and retry emails from milestone 7.
-        logger.exception("Could not send the %s email to user %s", kind, user.pk)
+def _queue(kind, user, **values):
+    from .tasks import send_email  # Here, because tasks.py needs this file.
+
+    start(send_email, kind, user.pk, **values)
 
 
 def _link(user, page, token):
@@ -95,18 +123,39 @@ def _link(user, page, token):
     return f"{settings.FRONTEND_URL}/{user.site_language}/{page}#{token}"
 
 
+def send_now(kind, user, to="", **values):
+    """Runs in the Celery worker. Links are made here, so no token waits in Redis."""
+    if kind == "verify":
+        values["link"] = _link(user, "verify-email", email_links.make_verify_token(user))
+    elif kind == "reset":
+        values["link"] = _link(user, "reset-password", email_links.make_reset_token(user))
+    elif kind == "change":
+        values["link"] = _link(user, "confirm-email", email_links.make_change_token(user, to))
+    elif kind in ("approved", "rejected"):
+        values["link"] = f"{settings.FRONTEND_URL}/{user.site_language}/works/{values['edition_id']}"
+    subject, body = TEXTS[kind][user.site_language]
+    send_mail(subject, body.format(name=user.username, **values), None, [to or user.email])
+
+
 def send_verify_email(user):
-    _send("verify", user, user.email, link=_link(user, "verify-email", email_links.make_verify_token(user)))
+    _queue("verify", user)
 
 
 def send_reset_email(user):
-    _send("reset", user, user.email, link=_link(user, "reset-password", email_links.make_reset_token(user)))
+    _queue("reset", user)
 
 
 def send_change_email(user, new_email):
-    token = email_links.make_change_token(user, new_email)
-    _send("change", user, new_email, link=_link(user, "confirm-email", token))
+    _queue("change", user, to=new_email)
 
 
 def send_changed_notice(user, old_email):
-    _send("changed", user, old_email, new_email=user.email)
+    _queue("changed", user, to=old_email, new_email=user.email)
+
+
+def send_review_result(edition):
+    """After an admin approved or rejected an edition."""
+    kind = "approved" if edition.state == "published" else "rejected"
+    # The words go with the job: the owner may change the work before the email is sent.
+    values = {"edition_id": edition.pk, "title": edition.title, "reason": edition.rejection_reason}
+    _queue(kind, edition.owner, **values)

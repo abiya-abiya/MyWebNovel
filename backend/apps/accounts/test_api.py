@@ -12,6 +12,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from apps.accounts.models import RefreshToken, User
+from apps.accounts.tasks import send_email
 
 # Made new for each run, so there is no password in the code.
 PASSWORD = secrets.token_urlsafe(16)
@@ -85,7 +86,8 @@ class RegisterTests(ApiTestCase):
         self.assertFalse(user.is_staff or user.is_superuser or user.is_email_verified)
 
     def test_email_problem_does_not_break_registration(self):
-        with patch("apps.accounts.emails.send_mail", side_effect=OSError), self.assertLogs("apps.accounts.emails"):
+        no_redis = patch("apps.accounts.tasks.send_email.delay", side_effect=send_email.OperationalError)
+        with no_redis, self.assertLogs("apps.core.queue"):
             self.assertEqual(self.post("auth/register", self.data).status_code, 201)
 
     def test_other_websites_cannot_send_a_form(self):

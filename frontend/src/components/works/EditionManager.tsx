@@ -5,7 +5,10 @@ import { useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api-client";
 import { Field, Form } from "../account/Form";
+import { PictureForm } from "../account/PictureForm";
+import { Cover } from "../Pictures";
 import { Problem } from "./Problem";
+import { SendForReview } from "./SendForReview";
 import type { ChapterRow, MyChapter, MyEdition } from "./types";
 import { useMine } from "./useMine";
 import styles from "./works.module.css";
@@ -70,6 +73,21 @@ export function EditionManager({ id }: { id: string }) {
         {t("newChapter")}
       </button>
       <Problem code={problem} />
+
+      {edition.can_change_cover && (
+        <details className={styles.details}>
+          <summary>{t("cover")}</summary>
+          {edition.cover && <Cover work={edition} />}
+          <PictureForm
+            path={`novels/${edition.novel}/cover`}
+            picture={edition.cover}
+            hint={t("coverHint")}
+            onChange={(cover) => setEdition({ ...edition, cover })}
+          />
+        </details>
+      )}
+
+      <SendForReview edition={edition} onChange={setEdition} />
 
       <details className={styles.details}>
         <summary>{t("edit")}</summary>

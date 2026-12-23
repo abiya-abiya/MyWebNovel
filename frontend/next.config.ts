@@ -10,7 +10,11 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   // The browser asks the website for /api/v1/..., and the website passes it to Django.
   // One address for both means the login cookie works without extra rules.
-  rewrites: async () => [{ source: "/api/v1/:path*", destination: `${apiUrl}/:path*` }],
+  rewrites: async () => [
+    { source: "/api/v1/:path*", destination: `${apiUrl}/:path*` },
+    // Covers and profile pictures. In production the web server must send them, see docs/04.
+    { source: "/media/:path*", destination: `${new URL(apiUrl).origin}/media/:path*` },
+  ],
   // Development only: lets you open the site from your phone in the same Wi-Fi.
   allowedDevOrigins: ["192.168.*.*"],
 };

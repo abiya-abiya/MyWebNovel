@@ -1,4 +1,4 @@
-# Local development only. Starts PostgreSQL.
+# Local development only. Starts PostgreSQL and Redis (the queue of Celery).
 services:
   db:
     image: postgres:16
@@ -17,5 +17,17 @@ services:
       interval: 3s
       retries: 10
 
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 10
+
 volumes:
+  redis_data:
   db_data:

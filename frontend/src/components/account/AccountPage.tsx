@@ -11,7 +11,10 @@ type Name =
   | "ConfirmEmail"
   | "Account"
   | "Works"
-  | "NewWork";
+  | "NewWork"
+  | "Library"
+  | "Notices"
+  | "Report";
 
 export async function pageTitle(name: Name) {
   const t = await getTranslations(name);

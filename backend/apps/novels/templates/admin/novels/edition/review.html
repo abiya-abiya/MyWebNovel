@@ -1,0 +1,54 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+  <a href="{% url 'admin:novels_edition_changelist' %}">Editions</a> &rsaquo;
+  <a href="{% url 'admin:novels_edition_change' edition.pk %}">{{ edition }}</a> &rsaquo; Review
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <table>
+    <tr><th>State</th><td><strong>{{ edition.get_state_display }}</strong></td></tr>
+    <tr><th>Novel</th><td><a href="{% url 'admin:novels_novel_change' edition.novel_id %}">{{ edition.novel }}</a></td></tr>
+    <tr><th>Authors</th><td>{% for credit in edition.novel.authors.all %}{{ credit }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
+    <tr><th>Translators</th><td>{% for credit in edition.translators.all %}{{ credit }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td></tr>
+    <tr><th>Original page</th><td>{{ edition.novel.original_url|default:"-" }}</td></tr>
+    <tr><th>Owner</th><td>{{ edition.owner }} ({{ edition.owner.email }})</td></tr>
+    <tr><th>Rights</th><td>{{ edition.get_rights_basis_display }}{% if edition.rights_proof %}, <a href="{% url 'admin:novels_edition_proof' edition.pk %}">download the proof</a>{% endif %}</td></tr>
+    {% if edition.rejection_reason %}<tr><th>Last rejection</th><td>{{ edition.rejection_reason|linebreaksbr }}</td></tr>{% endif %}
+    <tr><th>Synopsis</th><td>{{ edition.synopsis|linebreaksbr|default:"-" }}</td></tr>
+  </table>
+
+  <h2>Chapters</h2>
+  <ul>
+    {% for chapter in chapters %}
+    <li><a href="{% url 'admin:novels_chapter_change' chapter.pk %}">{{ chapter }}</a> ({{ chapter.get_state_display }})</li>
+    {% empty %}
+    <li>No chapters.</li>
+    {% endfor %}
+  </ul>
+
+  {% if decisions %}
+  <h2>Decision</h2>
+  <form method="post">
+    {% csrf_token %}
+    {% if needs_reason %}
+    <p>
+      <label for="reason">Reason, if you reject. The owner reads it on the website and in an email.</label><br>
+      <textarea id="reason" name="reason" rows="4" cols="60" maxlength="2000"></textarea>
+    </p>
+    {% endif %}
+    <div class="submit-row">
+      {% for decision in decisions %}
+      <button type="submit" name="decision" value="{{ decision.state }}" class="button {{ decision.css }}">{{ decision.label }}</button>
+      {% endfor %}
+    </div>
+  </form>
+  {% else %}
+  <p>There is nothing to decide. The owner has not sent this edition for review.</p>
+  {% endif %}
+</div>
+{% endblock %}

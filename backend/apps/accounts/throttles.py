@@ -22,6 +22,15 @@ class ForgotEmailThrottle(EmailThrottle):
     scope = "forgot-email"
 
 
+class UploadThrottle(UserRateThrottle):
+    """Counts pictures and proof files together. Opening them is not counted."""
+
+    scope = "upload"
+
+    def allow_request(self, request, view):
+        return request.method != "PUT" or super().allow_request(request, view)
+
+
 class CreateThrottle(UserRateThrottle):
     """Counts new profiles, novels and editions together. Reading is not counted."""
 

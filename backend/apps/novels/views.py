@@ -1,19 +1,28 @@
 from django.db import transaction
-from django.db.models import Exists, Max, OuterRef, Prefetch
+from django.db.models import Exists, F, Max, Min, OuterRef, Prefetch, Q
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import serializers
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from apps.accounts.models import Profile
-from apps.accounts.throttles import CreateThrottle
+from apps.accounts.throttles import CreateThrottle, UploadThrottle
 from apps.core.permissions import IsVerified
+from apps.core.search import loose_pattern
+from apps.core.slugs import to_slug
+from apps.core.views import ImageView
 
-from .models import Chapter, Edition, Genre, Language, Novel, Paragraph
+from . import proofs, review
+from .models import Chapter, Edition, Genre, Language, Novel, NovelAuthor, Paragraph
 from .serializers import (
+    CatalogueFilterSerializer,
+    CatalogueSerializer,
     ChapterCreateSerializer,
     ChapterRowSerializer,
     ChapterSerializer,
@@ -26,14 +35,11 @@ from .serializers import (
     NovelCreateSerializer,
     NovelSerializer,
     NovelUpdateSerializer,
+    ReaderChapterRowSerializer,
+    ReaderChapterSerializer,
     WorkSerializer,
+    check_not_locked,
 )
-
-
-class LanguagePublished(APIException):
-    status_code = 409
-    default_code = "language_published"
-    default_detail = "This novel already has a published edition in this language."
 
 
 class ChapterChanged(APIException):
@@ -87,14 +93,55 @@ class WorkListView(ListAPIView):
         return super().get(request, *args, **kwargs)
 
 
-class NovelCreateView(GenericAPIView):
-    permission_classes = [IsVerified]
-    throttle_classes = [CreateThrottle]
-    serializer_class = NovelCreateSerializer
+class NovelListView(ListAPIView):
+    """The public catalogue. A verified user can add a novel."""
 
-    @extend_schema(responses={201: MyEditionSerializer})
+    throttle_classes = [CreateThrottle]
+    serializer_class = CatalogueSerializer
+    queryset = Novel.objects.all()
+
+    def get_permissions(self):
+        return [IsVerified()] if self.request.method == "POST" else [AllowAny()]
+
+    def get_queryset(self):
+        filters = CatalogueFilterSerializer(data=self.request.query_params)
+        filters.is_valid(raise_exception=True)
+        search, genre, language, status, sort = filters.validated_data.values()
+
+        # Exists and not a join, so a novel never comes twice. And only from published editions:
+        # a search must not show that a draft exists.
+        editions = Edition.objects.published().filter(novel=OuterRef("pk"))
+        novels = Novel.objects.published().with_dates()
+        if language:
+            novels = novels.filter(Exists(editions.filter(language__code=language)))
+        if genre:
+            novels = novels.filter(genres__slug=genre)
+        if status:
+            novels = novels.filter(status=status)
+        if pattern := loose_pattern(search):
+            by_name = Q(profile__display_name__iregex=pattern)
+            if slug := to_slug(search):
+                by_name |= Q(profile__slug__icontains=slug)  # A Russian name, written in Latin letters.
+            novels = novels.filter(
+                Q(original_title__iregex=pattern)
+                | Exists(editions.filter(title__iregex=pattern))
+                | Exists(NovelAuthor.objects.filter(by_name, novel=OuterRef("pk")))
+            )
+        order = {
+            "new": F("first_published").desc(),
+            "updated": F("last_chapter").desc(nulls_last=True),
+            "likes": F("like_count").desc(),
+        }
+        novels = novels.prefetch_related("authors__profile").order_by(order[sort], "-pk")
+        return with_editions(novels, Edition.objects.published())
+
+    @extend_schema(parameters=[CatalogueFilterSerializer])
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(request=NovelCreateSerializer, responses={201: MyEditionSerializer})
     def post(self, request):
-        serializer = self.get_serializer(data=request.data)
+        serializer = NovelCreateSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         return Response(MyEditionSerializer(serializer.save(owner=request.user)).data, status=201)
 
@@ -115,14 +162,28 @@ class NovelView(GenericAPIView):
         return Response(self.get_serializer(self.get_object()).data)
 
     @extend_schema(request=NovelUpdateSerializer)
+    @method_decorator(transaction.atomic)
     def patch(self, request, slug):
         novel = self.get_object()
+        # The authors must not change while an edition is being sent or published.
+        Novel.objects.select_for_update().get(pk=novel.pk)
         if novel.created_by != request.user and not request.user.is_staff:
             raise PermissionDenied
         serializer = NovelUpdateSerializer(novel, request.data, partial=True, context={"request": request})
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return self.get(request, slug)
+
+
+class CoverView(ImageView):
+    field = "cover"
+    size = (600, 900)
+
+    def get_object(self):
+        novel = get_object_or_404(Novel.objects.visible_to(self.request.user), slug=self.kwargs["slug"])
+        if novel.created_by != self.request.user and not self.request.user.is_staff:
+            raise PermissionDenied
+        return novel
 
 
 class EditionCreateView(GenericAPIView):
@@ -138,7 +199,7 @@ class EditionCreateView(GenericAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         if novel.editions.published().filter(language=serializer.validated_data["language"]).exists():
-            raise LanguagePublished
+            raise review.LanguagePublished
         edition = serializer.save(novel=novel, owner=request.user)
         return Response(MyEditionSerializer(edition).data, status=201)
 
@@ -160,6 +221,45 @@ class EditionView(RetrieveAPIView):
         return super().get(request, *args, **kwargs)
 
 
+class ReaderChapterListView(ListAPIView):
+    """All chapters that readers can open, without their text."""
+
+    permission_classes = [AllowAny]
+    serializer_class = ReaderChapterRowSerializer
+    queryset = Chapter.objects.none()
+    pagination_class = None
+
+    def get_queryset(self):
+        editions = Edition.objects.published()
+        edition = get_object_or_404(editions, novel__slug=self.kwargs["slug"], language__code=self.kwargs["lang"])
+        return edition.chapters.readable()
+
+
+class ReaderChapterView(GenericAPIView):
+    permission_classes = [AllowAny]
+    serializer_class = ReaderChapterSerializer
+    queryset = Chapter.objects.none()
+
+    def get(self, request, slug, lang, number):
+        in_novel = Chapter.objects.readable().filter(edition__novel__slug=slug)
+        in_edition = in_novel.filter(edition__language__code=lang)
+        chapter = get_object_or_404(in_edition, number=number)
+        around = in_edition.aggregate(
+            previous=Max("number", filter=Q(number__lt=number)), next=Min("number", filter=Q(number__gt=number))
+        )
+        same_number = in_novel.filter(number=number).order_by("edition__language_id")
+        answer = {
+            "id": chapter.pk,
+            "number": number,
+            "title": chapter.title,
+            "language": lang,
+            "languages": same_number.values_list("edition__language__code", flat=True),
+            "paragraphs": chapter.paragraphs.filter(is_removed=False),
+            **around,
+        }
+        return Response(self.get_serializer(answer).data)
+
+
 class MyEditions:
     """The editions that this person may manage. Others get 404, so a draft stays a secret."""
 
@@ -175,31 +275,82 @@ class MyEditionListView(MyEditions, ListAPIView):
         return super().get_queryset().filter(owner=self.request.user).order_by("-created_at", "-id")
 
 
-class MyEditionView(MyEditions, RetrieveAPIView):
+class MyEdition(MyEditions, GenericAPIView):
+    """Base for one edition that this person may manage."""
+
     def get_queryset(self):
         return super().get_queryset().managed_by(self.request.user)
 
+    def get_locked(self):
+        """For changes: nobody can send or publish the edition until this change is saved."""
+        return get_object_or_404(self.get_queryset().select_for_update(of=["self"]), pk=self.kwargs["pk"])
+
+    def answer(self):
+        return Response(MyEditionSerializer(self.get_object()).data)
+
+
+class MyEditionView(MyEdition):
+    def get(self, request, pk):
+        return self.answer()
+
     @extend_schema(request=EditionUpdateSerializer)
+    @method_decorator(transaction.atomic)
     def patch(self, request, pk):
         serializer = EditionUpdateSerializer(
-            self.get_object(), request.data, partial=True, context={"request": request}
+            self.get_locked(), request.data, partial=True, context={"request": request}
         )
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        return self.get(request, pk)
+        return self.answer()
 
     @extend_schema(responses={204: None})
+    @method_decorator(transaction.atomic)
     def delete(self, request, pk):
-        edition = self.get_object()
+        edition = self.get_locked()
         if edition.published_at:
             raise PermissionDenied(code="already_published")
-        novel = edition.novel
-        with transaction.atomic():
-            edition.delete()
-            # A novel always has an edition. Without the last one, nobody could open or delete it.
-            if not novel.editions.exists():
-                novel.delete()
+        edition.delete_with_novel()
         return Response(status=204)
+
+
+class SubmitEditionView(MyEdition):
+    """Send the edition to the admins for review."""
+
+    permission_classes = [IsVerified]
+
+    @extend_schema(request=None)
+    def post(self, request, pk):
+        review.move(self.get_object().pk, Edition.State.PENDING, review.OWNER_MOVES)
+        return self.answer()
+
+
+class ProofView(MyEdition):
+    """The proof of the permission. Only the owner and the admins can open it."""
+
+    parser_classes = [MultiPartParser]
+    throttle_classes = [UploadThrottle]
+
+    @extend_schema(responses={(200, "application/octet-stream"): OpenApiTypes.BINARY})
+    def get(self, request, pk):
+        return proofs.download(self.get_object())
+
+    @extend_schema(
+        request={"multipart/form-data": inline_serializer("Proof", {"rights_proof": serializers.FileField()})}
+    )
+    def put(self, request, pk):
+        self.get_object()  # Strangers get 404 before we read their file.
+        # The file arrives here. It must be before the lock: a slow upload would block the edition.
+        file = request.FILES.get("rights_proof")
+        name = proofs.new_name(file)
+        with transaction.atomic():
+            edition = self.get_locked()
+            check_not_locked(Edition.objects.filter(pk=pk), request.user)
+            old = edition.rights_proof.name
+            edition.rights_proof.save(name, file, save=False)
+            edition.save(update_fields=["rights_proof"])
+            if old:
+                transaction.on_commit(lambda: edition.rights_proof.storage.delete(old))
+        return self.answer()
 
 
 class MyChapterListView(GenericAPIView):

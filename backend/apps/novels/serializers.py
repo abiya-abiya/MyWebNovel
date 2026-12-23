@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.accounts.models import Profile
 from apps.accounts.serializers import ProfileLinkSerializer
+from apps.core.images import ImageAddressField
 from apps.core.slugs import free_slug, to_slug
 
 from .chapters import save_paragraphs
@@ -86,23 +87,45 @@ class EditionLinkSerializer(serializers.ModelSerializer):
 class WorkSerializer(serializers.ModelSerializer):
     """A novel in the list of somebody's works."""
 
+    cover = ImageAddressField()
     editions = EditionLinkSerializer(source="shown_editions", many=True)
 
     class Meta:
         model = Novel
-        fields = ["slug", "original_title", "editions"]
+        fields = ["slug", "original_title", "cover", "editions"]
+
+
+class CatalogueSerializer(WorkSerializer):
+    """A novel in the public list."""
+
+    authors = CreditsField()
+
+    class Meta(WorkSerializer.Meta):
+        fields = [*WorkSerializer.Meta.fields, "status", "authors", "like_count"]
+
+
+class CatalogueFilterSerializer(serializers.Serializer):
+    """The filters of the public list, from the address."""
+
+    search = serializers.CharField(max_length=100, allow_blank=True, default="")
+    genre = serializers.SlugField(allow_blank=True, default="")
+    language = serializers.SlugField(allow_blank=True, default="")
+    status = serializers.ChoiceField(Novel.Status.choices, allow_blank=True, default="")
+    sort = serializers.ChoiceField(["new", "updated", "likes"], default="new")
 
 
 class NovelSerializer(serializers.ModelSerializer):
     original_language = LanguageNameSerializer()
     genres = GenreSerializer(many=True)
+    cover = ImageAddressField()
     authors = CreditsField()
     editions = EditionLinkSerializer(source="shown_editions", many=True)
 
     class Meta:
         model = Novel
         fields = [
-            "slug", "original_title", "original_language", "original_url", "status", "genres", "authors", "editions",
+            "slug", "original_title", "original_language", "original_url", "status", "genres", "cover",
+            "like_count", "authors", "editions",
         ]  # fmt: skip
 
 
@@ -114,16 +137,26 @@ class EditionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Edition
-        fields = ["language", "title", "synopsis", "translators"]
+        fields = ["id", "language", "title", "synopsis", "translators"]
 
 
 class MyEditionSerializer(EditionSerializer):
     """What the owner sees."""
 
     novel = serializers.SlugRelatedField(slug_field="slug", read_only=True)
+    has_proof = serializers.BooleanField(source="rights_proof", read_only=True)
+    cover = ImageAddressField(source="novel.cover")
+    can_change_cover = serializers.SerializerMethodField()
 
     class Meta(EditionSerializer.Meta):
-        fields = ["id", "novel", *EditionSerializer.Meta.fields, "state", "rights_basis", "published_at"]
+        fields = [
+            "novel", *EditionSerializer.Meta.fields, "state", "rejection_reason", "rights_basis",
+            "has_proof", "published_at", "cover", "can_change_cover",
+        ]  # fmt: skip
+
+    def get_can_change_cover(self, edition) -> bool:
+        """Translators share the novel, so only the person who added it chooses its cover."""
+        return edition.novel.created_by_id == edition.owner_id
 
 
 def set_credits(model, profiles, **work):
@@ -140,7 +173,7 @@ def check_not_locked(editions, user):
 
 
 class EditionWriteSerializer(serializers.Serializer):
-    """The fields that an owner may send. The state and the rights are not here on purpose."""
+    """The fields that an owner may send. The state is not here on purpose: see review.py."""
 
     title = serializers.CharField(max_length=200)
     synopsis = serializers.CharField(max_length=5000, allow_blank=True, default="")
@@ -148,6 +181,14 @@ class EditionWriteSerializer(serializers.Serializer):
 
 
 class EditionUpdateSerializer(EditionWriteSerializer):
+    rights_basis = serializers.ChoiceField(Edition.RightsBasis.choices)
+
+    def validate_rights_basis(self, value):
+        check_not_locked(Edition.objects.filter(pk=self.instance.pk), self.context["request"].user)
+        if value == Edition.RightsBasis.NOT_CONFIRMED and self.instance.state == Edition.State.PUBLISHED:
+            raise serializers.ValidationError("A published edition needs confirmed rights.", code="not_confirmed")
+        return value
+
     def validate_translators(self, value):
         check_not_locked(Edition.objects.filter(pk=self.instance.pk), self.context["request"].user)
         return value
@@ -224,6 +265,32 @@ class ParagraphSerializer(serializers.ModelSerializer):
     class Meta:
         model = Paragraph
         fields = ["id", "text"]
+
+
+class ReaderParagraphSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Paragraph
+        fields = ["id", "text", "comment_count"]
+
+
+class ReaderChapterRowSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Chapter
+        fields = ["number", "title", "published_at"]
+
+
+class ReaderChapterSerializer(serializers.ModelSerializer):
+    """What a reader sees. The four fields after the title are set by the view."""
+
+    language = serializers.CharField()
+    languages = serializers.ListField(child=serializers.CharField())
+    previous = serializers.IntegerField(allow_null=True)
+    next = serializers.IntegerField(allow_null=True)
+    paragraphs = ReaderParagraphSerializer(many=True)
+
+    class Meta:
+        model = Chapter
+        fields = ["id", "number", "title", "language", "languages", "previous", "next", "paragraphs"]
 
 
 class ChapterRowSerializer(serializers.ModelSerializer):

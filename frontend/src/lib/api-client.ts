@@ -3,13 +3,15 @@
 // The access token lives only in this variable. It is gone after a page reload, and then
 // the HttpOnly refresh cookie gets a new one. Never put tokens in localStorage.
 
+import type { Face } from "./api";
+
 export type User = {
   id: number;
   email: string;
   username: string;
   is_email_verified: boolean;
   site_language: "uz" | "en" | "ru";
-  profile: { slug: string; display_name: string };
+  profile: Face;
 };
 
 export type LoginAnswer = { access: string; user: User };
@@ -29,14 +31,19 @@ export function setAccessToken(token: string | null) {
 }
 
 async function send<T>(method: string, path: string, body?: unknown): Promise<ApiResult<T>> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  // For a file, the browser itself writes the content type.
+  const isForm = body instanceof FormData;
+  const headers: Record<string, string> = isForm ? {} : { "Content-Type": "application/json" };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   try {
     const response = await fetch(`/api/v1/${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isForm ? body : JSON.stringify(body),
     });
+    if (response.ok && response.headers.has("Content-Disposition")) {
+      return { ok: true, data: (await response.blob()) as T };
+    }
     const text = await response.text();
     if (response.ok) return { ok: true, data: (text ? JSON.parse(text) : null) as T };
     const error = text.startsWith("{") ? JSON.parse(text) : {};

@@ -1,16 +1,30 @@
 {
   "Site": {
     "name": "MyWebNovel",
-    "description": "Veb-romanlarni oʻqing, yozing va tarjima qiling."
+    "description": "Veb-romanlarni oʻqing, yozing va tarjima qiling.",
+    "terms": "Foydalanish shartlari",
+    "privacy": "Maxfiylik",
+    "copyright": "Mualliflik huquqi"
   },
   "LanguageSwitch": {
     "label": "Sayt tili"
   },
   "Home": {
     "title": "Veb-romanlarni oʻqing, yozing va tarjima qiling",
-    "text": "Sayt hozir tayyorlanmoqda. Birinchi romanlar tez orada chiqadi.",
-    "apiWorking": "Server ishlayapti",
-    "apiDown": "Server javob bermayapti"
+    "search": "Asar nomi yoki muallif",
+    "genre": "Janr",
+    "language": "Til",
+    "status": "Holati",
+    "sort": "Tartib",
+    "all": "Hammasi",
+    "sort_new": "Eng yangi",
+    "sort_updated": "Yaqinda yangilangan",
+    "sort_likes": "Eng koʻp yoqqan",
+    "submit": "Qidirish",
+    "nothing": "Hech narsa topilmadi.",
+    "pages": "Sahifalar",
+    "previous": "Oldingi sahifa",
+    "next": "Keyingi sahifa"
   },
   "NotFound": {
     "title": "Sahifa topilmadi",
@@ -21,7 +35,10 @@
     "label": "Hisob",
     "login": "Kirish",
     "register": "Roʻyxatdan oʻtish",
-    "works": "Asarlarim"
+    "works": "Asarlarim",
+    "library": "Kutubxonam",
+    "profile": "Profilim",
+    "account": "Hisob sozlamalari"
   },
   "Form": {
     "email": "Email",
@@ -91,7 +108,8 @@
   "Profile": {
     "authorWorks": "Muallif sifatida",
     "translatorWorks": "Tarjimon sifatida",
-    "noWorks": "Hozircha chop etilgan asar yoʻq."
+    "noWorks": "Hozircha chop etilgan asar yoʻq.",
+    "report": "Shikoyat qilish"
   },
   "Novel": {
     "authors": "Muallif",
@@ -104,7 +122,14 @@
     "status_ongoing": "Davom etmoqda",
     "status_completed": "Tugagan",
     "status_on_hold": "Toʻxtatib turilgan",
-    "translate": "Tarjima qoʻshish"
+    "translate": "Tarjima qoʻshish",
+    "start": "Oʻqishni boshlash",
+    "continue": "Davom etish: {number}-bob",
+    "save": "Kutubxonaga qoʻshish",
+    "saved": "Kutubxonada ✓",
+    "like": "Yoqdi. Jami: {count}",
+    "missing": "{number}-bobni hozircha bu tilda oʻqib boʻlmaydi ({language}). Quyida bor boblar roʻyxati.",
+    "report": "Shikoyat qilish"
   },
   "ErrorPage": {
     "title": "Sahifa ochilmadi",
@@ -152,7 +177,25 @@
     "open": "Sahifasini ochish",
     "addLanguage": "Boshqa til qoʻshish",
     "delete": "Asarni oʻchirish",
-    "deleteSure": "Asar va uning barcha boblari butunlay oʻchiriladi. Davom etasizmi?"
+    "deleteSure": "Asar va uning barcha boblari butunlay oʻchiriladi. Davom etasizmi?",
+    "cover": "Muqova",
+    "coverHint": "JPG, PNG yoki WebP, koʻpi bilan 5 MB. Eng yaxshi oʻlcham: 600 × 900. Muqova asarning barcha tillari uchun bitta."
+  },
+  "Review": {
+    "title": "Chop etishga yuborish",
+    "intro": "Administrator asarni bir marta tekshiradi. Shundan keyin boblarni oʻzingiz chop etasiz.",
+    "rights": "Asarga boʻlgan huquqingiz",
+    "own_work": "Bu mening asarim",
+    "permission": "Muallifning ruxsati bor",
+    "public_domain": "Umumiy mulk (mualliflik huquqi muddati tugagan)",
+    "not_confirmed": "Hali aniq emas",
+    "proof": "Ruxsatni tasdiqlovchi fayl",
+    "proofHint": "PDF, JPG yoki PNG, koʻpi bilan 5 MB. Uni faqat siz va administratorlar koʻra oladi.",
+    "hasProof": "Fayl yuklangan. Yangisini tanlasangiz, eskisi oʻchadi.",
+    "download": "Faylni yuklab olish",
+    "submit": "Tekshirishga yuborish",
+    "waiting": "Asar tekshirilmoqda. Natijani emailingizga yozamiz.",
+    "reason": "Asar tasdiqlanmadi. Sababi:"
   },
   "Editor": {
     "back": "Boblar roʻyxati",
@@ -173,6 +216,177 @@
     "leave": "Saqlanmagan matn yoʻqoladi. Sahifadan chiqasizmi?",
     "delete": "Bobni oʻchirish",
     "deleteSure": "Bob matni butunlay oʻchiriladi. Davom etasizmi?"
+  },
+  "Reader": {
+    "chapters": "Boblar",
+    "previous": "Oldingi",
+    "next": "Keyingi",
+    "report": "Shikoyat qilish"
+  },
+  "Pictures": {
+    "file": "Rasm",
+    "upload": "Rasmni yuklash",
+    "remove": "Rasmni oʻchirish"
+  },
+  "ProfileSettings": {
+    "title": "Profil",
+    "pictureHint": "JPG, PNG yoki WebP, koʻpi bilan 5 MB.",
+    "name": "Koʻrinadigan ism",
+    "bio": "Oʻzingiz haqingizda",
+    "save": "Profilni saqlash",
+    "saved": "Profil saqlandi."
+  },
+  "DeleteAccount": {
+    "title": "Hisobni oʻchirish",
+    "text": "Hisobingiz va qoralamalaringiz butunlay oʻchiriladi. Izohlaringiz ismingizsiz qoladi. Buni ortga qaytarib boʻlmaydi.",
+    "works": "Chop etilgan asarlarim",
+    "keepWorks": "Saytda qolsin (ularni admin boshqaradi)",
+    "removeWorks": "Ular ham oʻchirilsin",
+    "submit": "Hisobni butunlay oʻchirish",
+    "sure": "Hisobingiz butunlay oʻchiriladi. Davom etasizmi?"
+  },
+  "Comments": {
+    "title": "Izohlar",
+    "open": "Izohlar: {count}",
+    "close": "Yopish",
+    "empty": "Hali izoh yoʻq. Birinchi boʻlib yozing.",
+    "yourComment": "Izohingiz",
+    "yourReply": "Javobingiz",
+    "send": "Yuborish",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "edit": "Tahrirlash",
+    "edited": "tahrirlangan",
+    "delete": "Oʻchirish",
+    "deleteSure": "Izoh oʻchirilsinmi?",
+    "reply": "Javob berish",
+    "replies": "Javoblar: {count}",
+    "like": "Yoqdi. Jami: {count}",
+    "gone": "Bu izoh oʻchirilgan.",
+    "deletedUser": "Oʻchirilgan foydalanuvchi",
+    "report": "Shikoyat",
+    "more": "Yana koʻrsatish",
+    "loginFirst": "Izoh yozish uchun kiring",
+    "verifyFirst": "Izoh yozish uchun avval emailingizni tasdiqlang"
+  },
+  "Library": {
+    "title": "Kutubxonam",
+    "empty": "Kutubxonangiz boʻsh. Asar sahifasida “Kutubxonaga qoʻshish” tugmasini bosing.",
+    "newest": "oxirgi bob: {number}",
+    "continue": "Davom etish: {number}-bob",
+    "notify": "Yangi boblar haqida xabar berish",
+    "remove": "Kutubxonadan olib tashlash"
+  },
+  "Notices": {
+    "title": "Bildirishnomalar",
+    "bell": "Bildirishnomalar. Yangilari: {count}",
+    "empty": "Hali bildirishnoma yoʻq.",
+    "somebody": "Kimdir",
+    "new_chapter": "“{title}”: {number}-bob chiqdi",
+    "comment_reply": "{author} izohingizga javob yozdi (“{title}”, {number}-bob)",
+    "edition_approved": "“{title}” tasdiqlandi va chop etildi",
+    "edition_rejected": "“{title}” tasdiqlanmadi. Sababini oʻqing"
+  },
+  "Report": {
+    "title": "Shikoyat",
+    "target_edition": "Siz asar haqida shikoyat qilyapsiz.",
+    "target_chapter": "Siz bob haqida shikoyat qilyapsiz.",
+    "target_comment": "Siz izoh haqida shikoyat qilyapsiz.",
+    "target_profile": "Siz profil haqida shikoyat qilyapsiz.",
+    "reason": "Sabab",
+    "copyright": "Mualliflik huquqi buzilgan",
+    "illegal": "Qonunga zid",
+    "sexual": "Ochiq jinsiy mazmun",
+    "harassment": "Nafrat yoki haqorat",
+    "spam": "Spam",
+    "other": "Boshqa",
+    "details": "Batafsil",
+    "detailsHint": "Mualliflik huquqi boʻyicha: asl asar qayerda va siz uning kimisiz?",
+    "email": "Emailingiz",
+    "emailHint": "Javob berishimiz uchun kerak.",
+    "submit": "Yuborish",
+    "sent": "Rahmat. Adminlar shikoyatingizni koʻrib chiqadi.",
+    "choose": "Tanlang"
+  },
+  "Legal": {
+    "draft": "Bu matn qoralama. Sayt ochilishidan oldin uni huquqshunos tekshiradi.",
+    "contact": "Aloqa",
+    "noContact": "Aloqa manzili sayt ochilishidan oldin shu yerga yoziladi.",
+    "terms": {
+      "title": "Foydalanish shartlari",
+      "parts": {
+        "p1": {
+          "title": "Sayt nima uchun",
+          "text": "Bu yerda veb-romanlarni oʻqish, yozish va tarjima qilish mumkin. Oʻqish uchun hisob kerak emas."
+        },
+        "p2": {
+          "title": "Hisobingiz",
+          "text": "Parolingizni hech kimga bermang. Hisobingiz orqali qilingan ishlar uchun siz javob berasiz."
+        },
+        "p3": {
+          "title": "Nimani chop etish mumkin",
+          "text": "Faqat oʻzingizning asaringizni, muallif ruxsat bergan asarni yoki mualliflik huquqi muddati tugagan asarni chop eting."
+        },
+        "p4": {
+          "title": "Matningiz oʻzingizniki",
+          "text": "Asaringizga boʻlgan huquq sizda qoladi. Siz bizga uni shu saytda koʻrsatishga ruxsat berasiz."
+        },
+        "p5": {
+          "title": "Nima taqiqlanadi",
+          "text": "Qonunga zid narsalar, ochiq jinsiy mazmun, nafrat va haqorat, spam hamda birovning asarini koʻchirish taqiqlanadi."
+        },
+        "p6": {
+          "title": "Qoida buzilsa",
+          "text": "Biz matn yoki izohni yashirishimiz va hisobni toʻxtatib qoʻyishimiz mumkin."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Maxfiylik",
+      "parts": {
+        "p1": {
+          "title": "Nimalarni saqlaymiz",
+          "text": "Email, foydalanuvchi nomi, parolning shifrlangan izi, profilingiz, asarlaringiz, izohlaringiz, yoqtirganlaringiz va kutubxonangiz."
+        },
+        "p2": {
+          "title": "Boshqalar nimani koʻradi",
+          "text": "Foydalanuvchi nomi, profil, chop etilgan asarlar va izohlar hammaga koʻrinadi. Emailingiz va kutubxonangiz koʻrinmaydi."
+        },
+        "p3": {
+          "title": "Huquq hujjatlari",
+          "text": "Muallif ruxsatini koʻrsatuvchi faylni faqat siz va adminlar ocha oladi."
+        },
+        "p4": {
+          "title": "Cookie fayllari",
+          "text": "Ikki cookie ishlatamiz: biri siz tizimda qolishingiz uchun, ikkinchisi sayt tili uchun. Reklama cookie fayllari yoʻq."
+        },
+        "p5": {
+          "title": "Tarmoq manzili",
+          "text": "Hujumlardan himoyalanish uchun tarmoq manzilingiz (IP) boʻyicha soʻrovlar sonini qisqa vaqt hisoblaymiz."
+        },
+        "p6": {
+          "title": "Oʻchirish",
+          "text": "Hisobingizni hisob sozlamalarida istalgan vaqtda oʻchira olasiz. Izohlar ismingizsiz qoladi. Zaxira nusxalar yana 14 kungacha saqlanadi."
+        }
+      }
+    },
+    "copyright": {
+      "title": "Mualliflik huquqi",
+      "parts": {
+        "p1": {
+          "title": "Asaringiz ruxsatsiz chiqqan boʻlsa",
+          "text": "Asar yoki bob sahifasining pastidagi “Shikoyat qilish” havolasini bosing va “Mualliflik huquqi buzilgan” sababini tanlang. Hisob kerak emas."
+        },
+        "p2": {
+          "title": "Nimani yozish kerak",
+          "text": "Asl asar qayerda chiqqanini va siz uning kimi ekaningizni yozing: muallif, nashriyot yoki vakil. Javob uchun email qoldiring."
+        },
+        "p3": {
+          "title": "Keyin nima boʻladi",
+          "text": "Bunday shikoyatlarni birinchi navbatda koʻramiz. Tekshiruv vaqtida asarni yashiramiz."
+        }
+      }
+    }
   },
   "Errors": {
     "unknown": "Xatolik yuz berdi. Qayta urinib koʻring.",
@@ -224,6 +438,20 @@
     "number_invalid": "Bob raqamini yozing.",
     "min_value": "Bu son juda kichik.",
     "max_value": "Bu son juda katta.",
-    "null": "Bu maydonni toʻldiring."
+    "null": "Bu maydonni toʻldiring.",
+    "wrong_state": "Buni hozir qilib boʻlmaydi. Sahifani yangilang.",
+    "not_confirmed": "Avval asarga boʻlgan huquqingizni tanlang. Bungacha u qoralama boʻlib turadi.",
+    "rights_proof_required": "Muallif ruxsatini tasdiqlovchi faylni tanlang.",
+    "file_type": "Faqat PDF, JPG yoki PNG fayl yuklang.",
+    "file_too_big": "Fayl 5 MB dan oshmasin.",
+    "chapters_empty": "Avval kamida bitta bob yozing.",
+    "image_type": "Faqat JPG, PNG yoki WebP rasm yuklang.",
+    "image_too_large": "Rasm oʻlchami juda katta. Kichikroq rasm tanlang.",
+    "one_target": "Faqat bitta narsa haqida shikoyat qilish mumkin.",
+    "last_admin": "Siz yagona adminsiz. Avval boshqa admin qoʻshing.",
+    "no_admin": "Hozir asarlaringizni oladigan admin yoʻq. Ularni ham oʻchirishni tanlang.",
+    "parent_does_not_exist": "Bu izoh endi yoʻq, unga javob yozib boʻlmaydi.",
+    "display_name_blank": "Ismingizni yozing.",
+    "reason_invalid_choice": "Sababni tanlang."
   }
 }

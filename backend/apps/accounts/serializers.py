@@ -3,6 +3,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from rest_framework.exceptions import ErrorDetail
 
+from apps.core.images import ImageAddressField
+
 from .models import Profile, User
 
 
@@ -81,6 +83,10 @@ class ChangePasswordSerializer(CurrentPasswordSerializer):
         return data
 
 
+class DeleteAccountSerializer(CurrentPasswordSerializer):
+    remove_works = serializers.BooleanField(default=False)
+
+
 class ChangeEmailSerializer(CurrentPasswordSerializer):
     email = EmailField(max_length=254, validators=[check_email_is_free])
 
@@ -91,8 +97,18 @@ class ProfileLinkSerializer(serializers.ModelSerializer):
         fields = ["slug", "display_name"]
 
 
+class PersonSerializer(serializers.ModelSerializer):
+    """A name with a picture."""
+
+    avatar = ImageAddressField()
+
+    class Meta:
+        model = Profile
+        fields = ["slug", "display_name", "avatar"]
+
+
 class MeSerializer(serializers.ModelSerializer):
-    profile = ProfileLinkSerializer(read_only=True)
+    profile = PersonSerializer(read_only=True)
 
     class Meta:
         model = User
@@ -108,7 +124,9 @@ class LoginAnswerSerializer(serializers.Serializer):
 class ProfileSerializer(serializers.ModelSerializer):
     """A public page. Never add the email or the user ID here."""
 
+    avatar = ImageAddressField()
+
     class Meta:
         model = Profile
-        fields = ["slug", "display_name", "bio"]
+        fields = ["slug", "display_name", "bio", "avatar"]
         read_only_fields = ["slug"]

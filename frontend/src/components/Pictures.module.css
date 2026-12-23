@@ -1,0 +1,42 @@
+.avatar,
+.cover {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  background: var(--soft);
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1;
+  object-fit: cover;
+}
+
+.avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--on-action);
+  font-size: 0.9375rem;
+}
+
+.large {
+  width: 6rem;
+  height: 6rem;
+  font-size: 2.5rem;
+}
+
+.cover {
+  width: 4rem;
+  height: 6rem;
+  border-radius: 0.25rem;
+  color: var(--muted);
+  font-size: 1.5rem;
+}
+
+.largeCover {
+  display: grid;
+  margin-bottom: 1rem;
+  width: 8rem;
+  height: 12rem;
+  font-size: 3rem;
+}

@@ -22,30 +22,6 @@
   overflow-wrap: anywhere;
 }
 
-.languages {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 1.5rem;
-}
-
-.languages a {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.25rem 1rem;
-  border: 1px solid var(--control);
-  border-radius: 0.375rem;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.languages a[aria-current] {
-  border-color: var(--action);
-  background: var(--action);
-  color: var(--on-action);
-}
-
 .synopsis {
   margin: 0;
   overflow-wrap: anywhere;

@@ -13,17 +13,17 @@ The docs are the plan. If the code must differ from them, say so and update the 
 
 ## Status
 
-Milestones 0 (setup), 1 (accounts), 2 (people and novels) and 3 (writing) are built. Next is milestone 4 (approval).
-Until milestone 4, only an admin publishes an edition, in the admin panel.
+All milestones (0 to 8) are built. The site is not launched: "Before the site opens" in `docs/04-build-order.md` lists what is left.
 Build one milestone at a time. Start the next only when the "Done when" is true and the owner agrees.
 
 ## Commands
 
 ```bash
-docker compose up -d --wait                 # PostgreSQL on port 5433
+docker compose up -d --wait                 # PostgreSQL on port 5433, Redis on 6379
 cd backend && source .venv/bin/activate     # use backend/.venv, not the .venv in the main folder
 python manage.py migrate
 python manage.py runserver
+celery -A config worker --concurrency 2 --loglevel info   # in another terminal. It has no autoreload: restart it after changes
 python manage.py test
 python manage.py makemigrations --check --dry-run
 
@@ -33,7 +33,7 @@ npm run check-messages && npm run typecheck && npm test && npm run build
 ```
 
 `createsuperuser` asks questions, so the owner runs it himself.
-In development, emails are printed in the Django terminal, not sent.
+In development, emails are printed in the terminal of the Celery worker, not sent.
 
 ## Decisions already made
 
@@ -45,10 +45,13 @@ In development, emails are printed in the Django terminal, not sent.
 - A Novel has one Edition for each language. Readers switch language by chapter number.
 - Comments belong to a paragraph with a permanent ID. Users can write unlimited comments. One like per user for each novel and each comment.
 - The editor makes the ID of a new paragraph, and the server never changes it. This logic is in `frontend/src/lib/paragraphs.ts` and `backend/apps/novels/chapters.py`.
-- An admin approves each new edition once. After that its chapters publish freely.
+- An admin approves each new edition once. After that its chapters publish freely. Only `backend/apps/novels/review.py` changes the state of an edition. Admins decide on the "Review" page in the admin panel.
+- Proof files of rights are in `backend/private`. Never open this folder on the web and never commit it.
 - An edition whose rights are "not confirmed" stays a private draft.
 - The site language and the reading language are separate.
-- Celery starts at milestone 7. The owner is learning it, so explain it step by step.
+- Celery jobs are in `tasks.py` of each app and start through `apps/core/queue.py`. The owner is learning Celery, so explain it step by step.
+- Only `Comment.set_visibility` deletes, hides or shows a comment. Never change `comment_count` or `like_count` in another place.
+- Uploaded pictures are always made new (`apps/core/images.py`). They are public in `backend/media`.
 
 ## Rules for the code
 

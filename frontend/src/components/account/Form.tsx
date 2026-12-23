@@ -74,18 +74,23 @@ type FieldProps = {
   name: string;
   label: string;
   hint?: string;
-  type?: "text" | "email" | "password";
+  type?: "text" | "email" | "password" | "file";
+  /** For a file: the types to choose from. */
+  accept?: string;
   autoComplete?: string;
   defaultValue?: string;
   /** A tall field for long text. */
   multiline?: boolean;
+  rows?: number;
   /** With options, the field is a list to choose from. */
   options?: { value: string; label: string }[];
+  onChange?: (value: string) => void;
   errors: ApiError["fields"];
 };
 
 export function Field(props: FieldProps) {
   const { name, label, hint, type = "text", autoComplete = "off", defaultValue, multiline, options, errors } = props;
+  const { accept, onChange, rows = 6 } = props;
   const id = useId();
   const t = useTranslations("Form");
   const errorText = useErrorText();
@@ -105,7 +110,7 @@ export function Field(props: FieldProps) {
       <label htmlFor={id}>{label}</label>
       <div className={styles.inputRow}>
         {options ? (
-          <select {...shared}>
+          <select {...shared} onChange={(event) => onChange?.(event.target.value)}>
             {options.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -113,11 +118,12 @@ export function Field(props: FieldProps) {
             ))}
           </select>
         ) : multiline ? (
-          <textarea {...shared} rows={6} />
+          <textarea {...shared} rows={rows} />
         ) : (
           <input
             {...shared}
             type={visible ? "text" : type}
+            accept={accept}
             autoComplete={autoComplete}
             autoCapitalize={autoComplete === "off" ? undefined : "none"}
             spellCheck={autoComplete === "off" ? undefined : false}

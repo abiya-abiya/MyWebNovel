@@ -71,7 +71,7 @@ class PublicTests(NovelTestCase):
             with self.subTest(user=user):
                 self.assertEqual(self.call("get", "novels/condor", user=user).json()["editions"], expected)
         works = self.call("get", "profiles/jin-yong/works").json()["results"]
-        self.assertEqual(works, [{"slug": "condor", "original_title": "射鵰", "editions": expected}])
+        self.assertEqual(works, [{"slug": "condor", "original_title": "射鵰", "cover": "", "editions": expected}])
         self.assertEqual(self.call("get", "profiles/vali/works?role=translator").json()["count"], 0)
         self.assertEqual(self.call("get", "novels/condor/en").status_code, 404)
 
@@ -83,6 +83,7 @@ class PublicTests(NovelTestCase):
         self.assertEqual(
             self.call("get", "novels/condor/uz").json(),
             {
+                "id": self.uz.pk,
                 "language": {"code": "uz", "name": "Oʻzbekcha"},
                 "title": "Title uz",
                 "synopsis": "",
@@ -141,16 +142,18 @@ class CreateTests(NovelTestCase):
 
     def test_cannot_publish_yourself_or_write_for_another_person(self):
         extra = {
-            "state": "published", "rights_basis": "own_work", "published_at": "2026-01-01T00:00:00Z",
-            "owner": self.vali.pk, "created_by": self.vali.pk, "slug": "mine",
+            "state": "published", "rejection_reason": "Mine", "published_at": "2026-01-01T00:00:00Z",
+            "owner": self.vali.pk, "created_by": self.vali.pk, "slug": "mine", "rights_proof": "a.pdf",
         }  # fmt: skip
         self.assertEqual(self.call("post", "novels", {**self.data, **extra}, self.ali).status_code, 201)
         edition = Edition.objects.get(novel__slug="otkan-kunlar")
         self.assertEqual((edition.state, edition.rights_basis, edition.published_at), ("draft", "not_confirmed", None))
+        self.assertEqual((edition.rejection_reason, edition.rights_proof.name), ("", ""))
         self.assertEqual((edition.owner, edition.novel.created_by), (self.ali, self.ali))
         self.call("patch", f"editions/{edition.pk}", extra, self.ali)
         edition.refresh_from_db()
-        self.assertEqual((edition.state, edition.rights_basis, edition.owner), ("draft", "not_confirmed", self.ali))
+        self.assertEqual((edition.state, edition.published_at, edition.owner), ("draft", None, self.ali))
+        self.assertEqual((edition.rejection_reason, edition.rights_proof.name), ("", ""))
 
     def test_wrong_data_is_refused_with_codes(self):
         cases = [
@@ -263,20 +266,26 @@ class RulesTests(NovelTestCase):
             with self.assertRaises(IntegrityError), transaction.atomic():
                 wrong()
 
-    def test_admin_publishes_and_sees_clear_errors(self):
+    def test_admin_form_cannot_change_the_state_and_shows_clear_errors(self):
         self.admin.is_superuser = True
         self.admin.save()
         self.client.force_login(self.admin)
         url = f"/admin/novels/edition/{self.uz.pk}/change/"
         form = {
             "novel": self.novel.pk, "language": self.uz.language_id, "title": "T", "owner": self.ali.pk,
-            "state": "published", "rights_basis": "not_confirmed",
+            "state": "published", "rights_basis": "permission",
             "translators-TOTAL_FORMS": 0, "translators-INITIAL_FORMS": 0,
         }  # fmt: skip
-        self.assertContains(self.client.post(url, form), "Choose a rights basis first")
-        self.assertEqual(self.client.post(url, {**form, "rights_basis": "permission"}).status_code, 302)
+        self.assertEqual(self.client.post(url, form).status_code, 302)
         self.uz.refresh_from_db()
-        self.assertIsNotNone(self.uz.published_at)
+        self.assertEqual((self.uz.title, self.uz.state, self.uz.published_at), ("T", "draft", None))
+
+        self.publish(self.uz)
+        self.publish(self.make_edition("en", self.vali))
+        wrong = self.client.post(url, {**form, "rights_basis": "not_confirmed"})
+        self.assertContains(wrong, "Choose a rights basis first")
+        wrong = self.client.post(url, {**form, "language": self.lang("en").pk})
+        self.assertContains(wrong, "already has a published edition")
 
     def test_admin_pages_open(self):
         self.admin.is_superuser = True

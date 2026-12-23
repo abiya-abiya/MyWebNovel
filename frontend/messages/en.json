@@ -1,16 +1,30 @@
 {
   "Site": {
     "name": "MyWebNovel",
-    "description": "Read, write and translate web novels."
+    "description": "Read, write and translate web novels.",
+    "terms": "Terms of use",
+    "privacy": "Privacy",
+    "copyright": "Copyright"
   },
   "LanguageSwitch": {
     "label": "Site language"
   },
   "Home": {
     "title": "Read, write and translate web novels",
-    "text": "The site is being built. The first novels will appear soon.",
-    "apiWorking": "The server is working",
-    "apiDown": "The server is not answering"
+    "search": "Title or author",
+    "genre": "Genre",
+    "language": "Language",
+    "status": "Status",
+    "sort": "Order",
+    "all": "All",
+    "sort_new": "Newest",
+    "sort_updated": "Recently updated",
+    "sort_likes": "Most liked",
+    "submit": "Search",
+    "nothing": "Nothing was found.",
+    "pages": "Pages",
+    "previous": "Previous page",
+    "next": "Next page"
   },
   "NotFound": {
     "title": "Page not found",
@@ -21,7 +35,10 @@
     "label": "Account",
     "login": "Log in",
     "register": "Register",
-    "works": "My works"
+    "works": "My works",
+    "library": "My library",
+    "profile": "My profile",
+    "account": "Account settings"
   },
   "Form": {
     "email": "Email",
@@ -91,7 +108,8 @@
   "Profile": {
     "authorWorks": "As author",
     "translatorWorks": "As translator",
-    "noWorks": "No published works yet."
+    "noWorks": "No published works yet.",
+    "report": "Report"
   },
   "Novel": {
     "authors": "Author",
@@ -104,7 +122,14 @@
     "status_ongoing": "Ongoing",
     "status_completed": "Completed",
     "status_on_hold": "On hold",
-    "translate": "Add a translation"
+    "translate": "Add a translation",
+    "start": "Start reading",
+    "continue": "Continue: chapter {number}",
+    "save": "Add to library",
+    "saved": "In your library ✓",
+    "like": "Like. Total: {count}",
+    "missing": "Chapter {number} is not available in this language yet ({language}). Here are the chapters that are.",
+    "report": "Report"
   },
   "ErrorPage": {
     "title": "The page did not open",
@@ -152,7 +177,25 @@
     "open": "Open its page",
     "addLanguage": "Add another language",
     "delete": "Delete this work",
-    "deleteSure": "The work and all its chapters will be deleted forever. Continue?"
+    "deleteSure": "The work and all its chapters will be deleted forever. Continue?",
+    "cover": "Cover",
+    "coverHint": "JPG, PNG or WebP, at most 5 MB. The best size is 600 × 900. All languages of the novel share one cover."
+  },
+  "Review": {
+    "title": "Send for publication",
+    "intro": "An admin checks the work once. After that you publish the chapters yourself.",
+    "rights": "Your right to publish it",
+    "own_work": "It is my own work",
+    "permission": "I have the author's permission",
+    "public_domain": "Public domain (the copyright has ended)",
+    "not_confirmed": "Not confirmed yet",
+    "proof": "File that shows the permission",
+    "proofHint": "PDF, JPG or PNG, at most 5 MB. Only you and the admins can open it.",
+    "hasProof": "A file is uploaded. If you choose a new one, the old one is deleted.",
+    "download": "Download the file",
+    "submit": "Send for review",
+    "waiting": "The work is being checked. We will email you the result.",
+    "reason": "The work was not approved. The reason:"
   },
   "Editor": {
     "back": "All chapters",
@@ -173,6 +216,177 @@
     "leave": "Your unsaved text will be lost. Leave this page?",
     "delete": "Delete chapter",
     "deleteSure": "The text of this chapter will be deleted forever. Continue?"
+  },
+  "Reader": {
+    "chapters": "Chapters",
+    "previous": "Previous",
+    "next": "Next",
+    "report": "Report"
+  },
+  "Pictures": {
+    "file": "Picture",
+    "upload": "Upload picture",
+    "remove": "Remove picture"
+  },
+  "ProfileSettings": {
+    "title": "Profile",
+    "pictureHint": "JPG, PNG or WebP, at most 5 MB.",
+    "name": "Display name",
+    "bio": "About you",
+    "save": "Save profile",
+    "saved": "Your profile was saved."
+  },
+  "DeleteAccount": {
+    "title": "Delete my account",
+    "text": "Your account and your drafts will be deleted forever. Your comments stay without your name. You cannot undo this.",
+    "works": "My published works",
+    "keepWorks": "Keep them on the site (an admin will manage them)",
+    "removeWorks": "Delete them too",
+    "submit": "Delete my account forever",
+    "sure": "Your account will be deleted forever. Continue?"
+  },
+  "Comments": {
+    "title": "Comments",
+    "open": "Comments: {count}",
+    "close": "Close",
+    "empty": "No comments yet. Write the first one.",
+    "yourComment": "Your comment",
+    "yourReply": "Your reply",
+    "send": "Send",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "edited": "edited",
+    "delete": "Delete",
+    "deleteSure": "Delete this comment?",
+    "reply": "Reply",
+    "replies": "Replies: {count}",
+    "like": "Like. Total: {count}",
+    "gone": "This comment was removed.",
+    "deletedUser": "Deleted user",
+    "report": "Report",
+    "more": "Show more",
+    "loginFirst": "Log in to write a comment",
+    "verifyFirst": "Confirm your email first to write a comment"
+  },
+  "Library": {
+    "title": "My library",
+    "empty": "Your library is empty. Press “Add to library” on the page of a novel.",
+    "newest": "newest chapter: {number}",
+    "continue": "Continue: chapter {number}",
+    "notify": "Tell me about new chapters",
+    "remove": "Remove from library"
+  },
+  "Notices": {
+    "title": "Notifications",
+    "bell": "Notifications. New: {count}",
+    "empty": "No notifications yet.",
+    "somebody": "Somebody",
+    "new_chapter": "“{title}”: chapter {number} is out",
+    "comment_reply": "{author} replied to your comment (“{title}”, chapter {number})",
+    "edition_approved": "“{title}” was approved and published",
+    "edition_rejected": "“{title}” was not approved. Read the reason"
+  },
+  "Report": {
+    "title": "Report",
+    "target_edition": "You are reporting a novel.",
+    "target_chapter": "You are reporting a chapter.",
+    "target_comment": "You are reporting a comment.",
+    "target_profile": "You are reporting a profile.",
+    "reason": "Reason",
+    "copyright": "Copyright",
+    "illegal": "Illegal",
+    "sexual": "Sexually explicit",
+    "harassment": "Hate or harassment",
+    "spam": "Spam",
+    "other": "Other",
+    "details": "Details",
+    "detailsHint": "For copyright: where is the original work, and what is your connection to it?",
+    "email": "Your email",
+    "emailHint": "We need it to answer you.",
+    "submit": "Send",
+    "sent": "Thank you. The admins will check your report.",
+    "choose": "Choose"
+  },
+  "Legal": {
+    "draft": "This text is a draft. A lawyer will check it before the site opens.",
+    "contact": "Contact",
+    "noContact": "The contact address will be added here before the site opens.",
+    "terms": {
+      "title": "Terms of use",
+      "parts": {
+        "p1": {
+          "title": "What this site is for",
+          "text": "Here you can read, write and translate web novels. You do not need an account to read."
+        },
+        "p2": {
+          "title": "Your account",
+          "text": "Do not give your password to anybody. You are responsible for what is done with your account."
+        },
+        "p3": {
+          "title": "What you may publish",
+          "text": "Publish only your own work, work that you have the author's permission for, or work whose copyright has ended."
+        },
+        "p4": {
+          "title": "Your text stays yours",
+          "text": "You keep the rights to your work. You allow us to show it on this site."
+        },
+        "p5": {
+          "title": "What is not allowed",
+          "text": "Illegal content, sexually explicit content, hate and harassment, spam, and copying another person's work are not allowed."
+        },
+        "p6": {
+          "title": "When a rule is broken",
+          "text": "We may hide a text or a comment, and we may suspend an account."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "parts": {
+        "p1": {
+          "title": "What we store",
+          "text": "Your email, username, a protected form of your password, your profile, works, comments, likes and library."
+        },
+        "p2": {
+          "title": "What others can see",
+          "text": "Everybody can see your username, profile, published works and comments. Nobody else can see your email or library."
+        },
+        "p3": {
+          "title": "Proof of rights",
+          "text": "Only you and the admins can open a file that shows the author's permission."
+        },
+        "p4": {
+          "title": "Cookies",
+          "text": "We use two cookies: one keeps you logged in, and one remembers the site language. There are no advertising cookies."
+        },
+        "p5": {
+          "title": "Network address",
+          "text": "To protect the site from attacks, we count requests by network address (IP) for a short time."
+        },
+        "p6": {
+          "title": "Deleting",
+          "text": "You can delete your account at any time in the account settings. Comments stay without your name. Backups are kept for up to 14 more days."
+        }
+      }
+    },
+    "copyright": {
+      "title": "Copyright",
+      "parts": {
+        "p1": {
+          "title": "If your work is here without permission",
+          "text": "Press “Report” at the bottom of the page of the novel or chapter, and choose the reason “Copyright”. You do not need an account."
+        },
+        "p2": {
+          "title": "What to write",
+          "text": "Tell us where the original work was published and who you are: the author, the publisher or a representative. Leave an email for our answer."
+        },
+        "p3": {
+          "title": "What happens next",
+          "text": "We check these reports before all others. We hide the work while we check it."
+        }
+      }
+    }
   },
   "Errors": {
     "unknown": "Something went wrong. Try again.",
@@ -224,6 +438,20 @@
     "number_invalid": "Write the chapter number.",
     "min_value": "This number is too small.",
     "max_value": "This number is too big.",
-    "null": "Fill in this field."
+    "null": "Fill in this field.",
+    "wrong_state": "This is not possible now. Reload the page.",
+    "not_confirmed": "First choose your right to publish it. Until then it stays a draft.",
+    "rights_proof_required": "Choose a file that shows the author's permission.",
+    "file_type": "Upload only a PDF, JPG or PNG file.",
+    "file_too_big": "The file must be at most 5 MB.",
+    "chapters_empty": "First write at least one chapter.",
+    "image_type": "Upload only a JPG, PNG or WebP picture.",
+    "image_too_large": "This picture has too many pixels. Choose a smaller one.",
+    "one_target": "Report exactly one thing.",
+    "last_admin": "You are the only admin. Add another admin first.",
+    "no_admin": "There is no admin now who can take your works. Choose to delete them too.",
+    "parent_does_not_exist": "This comment is gone, so you cannot reply to it.",
+    "display_name_blank": "Write your name.",
+    "reason_invalid_choice": "Choose a reason."
   }
 }

@@ -58,12 +58,12 @@ class ProfileApiTests(ApiTestCase):
 
     def test_page_shows_nothing_private(self):
         response = self.client.get("/api/v1/profiles/ali")
-        self.assertEqual(response.json(), {"slug": "ali", "display_name": "ali", "bio": ""})
+        self.assertEqual(response.json(), {"slug": "ali", "display_name": "ali", "bio": "", "avatar": ""})
         self.assertEqual(self.client.get("/api/v1/profiles/nobody").status_code, 404)
 
     def test_change_my_profile_but_not_my_address(self):
         response = self.patch("me/profile", {"display_name": "Ali Valiyev", "slug": "admin", "user": 99}, self.access)
-        self.assertEqual(response.json(), {"slug": "ali", "display_name": "Ali Valiyev", "bio": ""})
+        self.assertEqual(response.json(), {"slug": "ali", "display_name": "Ali Valiyev", "bio": "", "avatar": ""})
         self.assertEqual(self.patch("me/profile", {"display_name": "x"}).status_code, 401)
         self.assertError(self.patch("me/profile", {"display_name": " "}, self.access), 400, "display_name", "blank")
 

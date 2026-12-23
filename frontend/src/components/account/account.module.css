@@ -61,3 +61,14 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.summary {
+  padding: 0.5rem 0;
+  color: var(--bad);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.section form {
+  margin-top: 1rem;
+}

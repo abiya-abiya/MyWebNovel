@@ -13,10 +13,10 @@ import {
   keepIdsUnique,
   newId,
   ParagraphWithId,
-  readText,
   toEditor,
   writeText,
 } from "./paragraphs.ts";
+import { readText } from "./text.ts";
 
 const schema = getSchema([Document, Text, Bold, Italic, ParagraphWithId.configure({ chapter: 1 })]);
 const start = [

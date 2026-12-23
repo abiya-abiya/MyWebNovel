@@ -13,12 +13,15 @@ from rest_framework.views import APIView
 
 from apps.core.permissions import IsVerified
 from apps.core.slugs import to_slug
+from apps.core.views import ImageView
 
 from . import email_links, emails, tokens
+from .deletion import delete_account
 from .models import Profile, User
 from .serializers import (
     ChangeEmailSerializer,
     ChangePasswordSerializer,
+    DeleteAccountSerializer,
     ForgotPasswordSerializer,
     LoginAnswerSerializer,
     LoginSerializer,
@@ -246,10 +249,22 @@ class MeView(RetrieveUpdateAPIView):
     """My own account."""
 
     serializer_class = MeSerializer
-    http_method_names = ["get", "patch", "options"]
+    http_method_names = ["get", "patch", "delete", "options"]
 
     def get_object(self):
         return self.request.user
+
+    def get_throttles(self):
+        # Deleting checks a password, so guessing must be slow.
+        self.throttle_scope = "check-password" if self.request.method == "DELETE" else None
+        return [ScopedRateThrottle()]
+
+    @extend_schema(request=DeleteAccountSerializer, responses={204: None})
+    def delete(self, request):
+        serializer = DeleteAccountSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        delete_account(request.user, serializer.validated_data["remove_works"])
+        return forget_cookie(Response(status=204))
 
 
 class MyProfileView(UpdateAPIView):
@@ -257,6 +272,14 @@ class MyProfileView(UpdateAPIView):
 
     serializer_class = ProfileSerializer
     http_method_names = ["patch", "options"]
+
+    def get_object(self):
+        return self.request.user.profile
+
+
+class MyAvatarView(ImageView):
+    field = "avatar"
+    size = (256, 256)
 
     def get_object(self):
         return self.request.user.profile
