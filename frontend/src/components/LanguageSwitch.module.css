@@ -1,0 +1,22 @@
+.list {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.item {
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.375rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.item:hover {
+  color: var(--text);
+}
+
+.item[aria-current="true"] {
+  background: var(--soft);
+  color: var(--text);
+  font-weight: 600;
+}

@@ -1,0 +1,20 @@
+# Local development only. Starts PostgreSQL.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: mywebnovel
+      POSTGRES_USER: mywebnovel
+      POSTGRES_PASSWORD: mywebnovel
+    ports:
+      # 5433 on your computer, so it does not clash with another PostgreSQL.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mywebnovel"]
+      interval: 3s
+      retries: 10
+
+volumes:
+  db_data:

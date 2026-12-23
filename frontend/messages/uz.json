@@ -1,0 +1,18 @@
+{
+  "Site": {
+    "name": "MyWebNovel",
+    "description": "Veb-romanlarni oʻqing, yozing va tarjima qiling."
+  },
+  "LanguageSwitch": { "label": "Sayt tili" },
+  "Home": {
+    "title": "Veb-romanlarni oʻqing, yozing va tarjima qiling",
+    "text": "Sayt hozir tayyorlanmoqda. Birinchi romanlar tez orada chiqadi.",
+    "apiWorking": "Server ishlayapti",
+    "apiDown": "Server javob bermayapti"
+  },
+  "NotFound": {
+    "title": "Sahifa topilmadi",
+    "text": "Bu manzilda hech narsa yoʻq yoki sahifa oʻchirilgan.",
+    "home": "Bosh sahifaga qaytish"
+  }
+}

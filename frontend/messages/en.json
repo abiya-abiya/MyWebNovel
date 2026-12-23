@@ -1,0 +1,18 @@
+{
+  "Site": {
+    "name": "MyWebNovel",
+    "description": "Read, write and translate web novels."
+  },
+  "LanguageSwitch": { "label": "Site language" },
+  "Home": {
+    "title": "Read, write and translate web novels",
+    "text": "The site is being built. The first novels will appear soon.",
+    "apiWorking": "The server is working",
+    "apiDown": "The server is not answering"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "There is nothing at this address, or the page was removed.",
+    "home": "Back to the home page"
+  }
+}
