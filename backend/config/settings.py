@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "apps.core",
     "apps.accounts",
+    "apps.novels",
 ]
 
 MIDDLEWARE = [
@@ -111,7 +112,10 @@ REST_FRAMEWORK = {
         "forgot-email": "3/hour",
         "email-link": "30/minute",
         "check-password": "10/minute",
+        "create": "30/hour",
     },
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
@@ -119,6 +123,7 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "MyWebNovel API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {"NovelStatusEnum": "apps.novels.models.Novel.Status"},
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
 }
 

@@ -87,6 +87,27 @@
     "emailDone": "Yangi manzilga havola yubordik. Uni ochmaguningizcha eski email qoladi.",
     "logout": "Chiqish"
   },
+  "Profile": {
+    "authorWorks": "Muallif sifatida",
+    "translatorWorks": "Tarjimon sifatida",
+    "noWorks": "Hozircha chop etilgan asar yoʻq."
+  },
+  "Novel": {
+    "authors": "Muallif",
+    "translators": "Tarjimon",
+    "languages": "Oʻqish tili",
+    "originalLanguage": "Asl tili",
+    "originalTitle": "Asl nomi",
+    "genres": "Janrlar",
+    "status": "Holati",
+    "status_ongoing": "Davom etmoqda",
+    "status_completed": "Tugagan",
+    "status_on_hold": "Toʻxtatib turilgan"
+  },
+  "ErrorPage": {
+    "title": "Sahifa ochilmadi",
+    "again": "Qayta urinish"
+  },
   "Errors": {
     "unknown": "Xatolik yuz berdi. Qayta urinib koʻring.",
     "network": "Server javob bermayapti. Internetni tekshirib, qayta urinib koʻring.",
@@ -110,6 +131,23 @@
     "password_too_common": "Bu parol juda oson topiladi. Boshqasini tanlang.",
     "password_entirely_numeric": "Parol faqat raqamlardan iborat boʻlmasin.",
     "password_too_similar": "Parol email yoki foydalanuvchi nomiga oʻxshamasin.",
-    "max_length": "Matn juda uzun."
+    "max_length": "Matn juda uzun.",
+    "email_not_verified": "Avval emailingizni tasdiqlang.",
+    "permission_denied": "Bu amal uchun ruxsatingiz yoʻq.",
+    "not_found": "Topilmadi.",
+    "locked": "Buni endi faqat administrator oʻzgartira oladi.",
+    "already_published": "Chop etilgan asarni oʻchirib boʻlmaydi.",
+    "language_published": "Bu roman shu tilda allaqachon chop etilgan.",
+    "does_not_exist": "Bunday tanlov yoʻq. Boshqasini tanlang.",
+    "empty": "Kamida bittasini tanlang.",
+    "authors_unique": "Bir muallif ikki marta yozilgan.",
+    "translators_unique": "Bir tarjimon ikki marta yozilgan.",
+    "genres_unique": "Bir janr ikki marta tanlangan.",
+    "invalid": "Buni toʻgʻri yozing.",
+    "invalid_choice": "Bunday tanlov yoʻq. Boshqasini tanlang.",
+    "not_a_list": "Bu yerda roʻyxat boʻlishi kerak.",
+    "authors_max_length": "Koʻpi bilan 20 ta muallif yozing.",
+    "translators_max_length": "Koʻpi bilan 20 ta tarjimon yozing.",
+    "genres_max_length": "Koʻpi bilan 20 ta janr tanlang."
   }
 }

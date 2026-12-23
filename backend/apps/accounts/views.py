@@ -2,16 +2,20 @@ from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import update_last_login
 from django.db import IntegrityError, transaction
-from drf_spectacular.utils import extend_schema
+from django.db.models import Q
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.exceptions import APIException, AuthenticationFailed, ValidationError
-from rest_framework.generics import RetrieveUpdateAPIView
+from rest_framework.generics import ListCreateAPIView, RetrieveAPIView, RetrieveUpdateAPIView, UpdateAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.core.permissions import IsVerified
+from apps.core.slugs import to_slug
+
 from . import email_links, emails, tokens
-from .models import User
+from .models import Profile, User
 from .serializers import (
     ChangeEmailSerializer,
     ChangePasswordSerializer,
@@ -19,12 +23,13 @@ from .serializers import (
     LoginAnswerSerializer,
     LoginSerializer,
     MeSerializer,
+    ProfileSerializer,
     RegisterSerializer,
     ResetPasswordSerializer,
     TokenSerializer,
     check_password_strength,
 )
-from .throttles import ForgotEmailThrottle, LoginEmailThrottle
+from .throttles import CreateThrottle, ForgotEmailThrottle, LoginEmailThrottle
 
 COOKIE_NAME = "refresh_token"
 COOKIE_PATH = "/api/v1/auth"
@@ -245,3 +250,47 @@ class MeView(RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class MyProfileView(UpdateAPIView):
+    """My own public page."""
+
+    serializer_class = ProfileSerializer
+    http_method_names = ["patch", "options"]
+
+    def get_object(self):
+        return self.request.user.profile
+
+
+class ProfileListView(ListCreateAPIView):
+    """Find a person, or add an author who has no account."""
+
+    serializer_class = ProfileSerializer
+    throttle_classes = [CreateThrottle]
+
+    def get_permissions(self):
+        return [IsVerified()] if self.request.method == "POST" else [AllowAny()]
+
+    def get_queryset(self):
+        # PostgreSQL does not accept the zero character.
+        search = self.request.query_params.get("search", "").replace("\0", "").strip()
+        if not search:
+            return Profile.objects.none()  # We do not give out a list of all our users.
+        found = Q(display_name__icontains=search)
+        if slug := to_slug(search):
+            found |= Q(slug__icontains=slug)  # Finds Oʻtkir when somebody writes O'tkir.
+        return Profile.objects.filter(found).order_by("display_name", "id")
+
+    @extend_schema(parameters=[OpenApiParameter("search", str)])
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)
+
+
+class ProfileView(RetrieveAPIView):
+    permission_classes = [AllowAny]
+    serializer_class = ProfileSerializer
+    queryset = Profile.objects.all()
+    lookup_field = "slug"

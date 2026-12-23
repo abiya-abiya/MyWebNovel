@@ -87,6 +87,27 @@
     "emailDone": "We sent a link to the new address. Your old email stays until you open it.",
     "logout": "Log out"
   },
+  "Profile": {
+    "authorWorks": "As author",
+    "translatorWorks": "As translator",
+    "noWorks": "No published works yet."
+  },
+  "Novel": {
+    "authors": "Author",
+    "translators": "Translator",
+    "languages": "Reading language",
+    "originalLanguage": "Original language",
+    "originalTitle": "Original title",
+    "genres": "Genres",
+    "status": "Status",
+    "status_ongoing": "Ongoing",
+    "status_completed": "Completed",
+    "status_on_hold": "On hold"
+  },
+  "ErrorPage": {
+    "title": "The page did not open",
+    "again": "Try again"
+  },
   "Errors": {
     "unknown": "Something went wrong. Try again.",
     "network": "The server is not answering. Check your internet and try again.",
@@ -110,6 +131,23 @@
     "password_too_common": "This password is too easy to guess. Choose another one.",
     "password_entirely_numeric": "Do not use only numbers.",
     "password_too_similar": "Choose a password that is not like your email or username.",
-    "max_length": "This text is too long."
+    "max_length": "This text is too long.",
+    "email_not_verified": "Confirm your email first.",
+    "permission_denied": "You are not allowed to do this.",
+    "not_found": "Not found.",
+    "locked": "Only an admin can change this now.",
+    "already_published": "A published work cannot be deleted.",
+    "language_published": "This novel is already published in this language.",
+    "does_not_exist": "This choice does not exist. Choose another one.",
+    "empty": "Choose at least one.",
+    "authors_unique": "The same author is listed twice.",
+    "translators_unique": "The same translator is listed twice.",
+    "genres_unique": "The same genre is chosen twice.",
+    "invalid": "Write this correctly.",
+    "invalid_choice": "This choice does not exist. Choose another one.",
+    "not_a_list": "This must be a list.",
+    "authors_max_length": "List at most 20 authors.",
+    "translators_max_length": "List at most 20 translators.",
+    "genres_max_length": "Choose at most 20 genres."
   }
 }

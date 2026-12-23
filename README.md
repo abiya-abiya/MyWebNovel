@@ -2,7 +2,7 @@
 
 A website to read, write and translate web novels in Uzbek, English and Russian.
 
-**Now:** milestones 0 (setup) and 1 (accounts) are built. Next is milestone 2 (people and novels). The full plan is in [docs](docs/01-requirements.md).
+**Now:** milestones 0 (setup), 1 (accounts) and 2 (people and novels) are built. Next is milestone 3 (writing). The full plan is in [docs](docs/01-requirements.md).
 
 ## Start it on your computer
 

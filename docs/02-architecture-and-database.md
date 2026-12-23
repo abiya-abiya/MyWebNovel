@@ -55,6 +55,7 @@ erDiagram
 ## 3. Tables
 
 Every table also has `id` and `created_at`.
+A column is added in the milestone that first uses it. Not built yet: `avatar`, `cover`, `like_count`, `rejection_reason`, `rights_proof`.
 
 ### People
 
@@ -63,13 +64,14 @@ Create this custom user model **before the first migration**. Changing it later 
 
 **Profile**: `user` (one-to-one, **may be empty**), `slug` (unique), `display_name`, `avatar`, `bio`, `created_by`
 An empty `user` means the person has no account. Credits always point to a Profile, never to a User, so every name is clickable.
+Every new user gets a profile at once. The `slug` is made from the name, with Cyrillic letters written in Latin. If the slug is taken, a random end is added.
 
 **RefreshToken**: `user`, `family` (UUID, one per login), `jti` (unique), `expires_at`, `used_at`, `revoked_at`
 One row for each refresh token we give out. The token itself is never stored, only its ID.
 
 ### Novels
 
-**Language**: `code` (uz, en, ru), `name`, `is_active`. New languages are a new row, not new code.
+**Language**: `code`, `name`, `is_active`. New languages are a new row, not new code. Novels can be published in active languages (uz, en, ru). The others (zh, ja, ko) can only be the original language of a novel.
 
 **Genre**: `slug`, `name_uz`, `name_en`, `name_ru`
 
@@ -77,8 +79,10 @@ One row for each refresh token we give out. The token itself is never stored, on
 
 **NovelAuthor**: `novel`, `profile`, `position`. Unique: novel + profile.
 
-**Edition**: `novel`, `language`, `is_original`, `title`, `synopsis`, `owner`, `state`, `rejection_reason`, `rights_basis` (own_work, permission, public_domain, not_confirmed), `rights_proof` (private file), `published_at`
+**Edition**: `novel`, `language`, `title`, `synopsis`, `owner`, `state`, `rejection_reason`, `rights_basis` (own_work, permission, public_domain, not_confirmed), `rights_proof` (private file), `published_at`
 Unique: novel + language, counting only published editions.
+The database also refuses a published edition with the rights basis `not_confirmed`.
+An edition is the original when its language is the novel's `original_language`, so there is no column for it.
 The original edition may be missing. A Chinese novel can have only an Uzbek edition here.
 
 **EditionTranslator**: `edition`, `profile`, `position`. Unique: edition + profile.
@@ -93,6 +97,9 @@ Edition states:
 | rejected | pending | Owner, after fixing |
 | published | hidden | Admin |
 | hidden | published | Admin |
+
+While an edition is pending, and always after its first publication, only an admin can change its credits and rights. The authors of a novel are locked when any of its editions is locked.
+Deleting the last edition of a novel that was never published also deletes the novel.
 
 ### Text
 

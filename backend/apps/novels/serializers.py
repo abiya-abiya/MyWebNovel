@@ -1,0 +1,217 @@
+from django.db import transaction
+from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
+
+from apps.accounts.models import Profile
+from apps.accounts.serializers import ProfileLinkSerializer
+from apps.core.slugs import free_slug, to_slug
+
+from .models import Edition, EditionTranslator, Genre, Language, Novel, NovelAuthor
+
+
+@extend_schema_field(serializers.ListField(child=serializers.SlugField()))
+class SlugListField(serializers.ListField):
+    """A list of slugs in, a list of rows out, in the same order. One query for the whole list."""
+
+    child = serializers.SlugField()
+    default_error_messages = {
+        "does_not_exist": "Not found.",
+        "unique": "The same one twice.",
+        "max_length": "Too many.",
+    }
+
+    def __init__(self, model, **kwargs):
+        self.model = model
+        super().__init__(**kwargs)
+
+    def to_internal_value(self, data):
+        if isinstance(data, list) and len(data) > 20:
+            self.fail("max_length")
+        slugs = super().to_internal_value(data)
+        if len(set(slugs)) != len(slugs):
+            self.fail("unique")
+        found = self.model.objects.in_bulk(slugs, field_name="slug")
+        if len(found) != len(slugs):
+            self.fail("does_not_exist")
+        return [found[slug] for slug in slugs]
+
+
+class LanguageField(serializers.SlugRelatedField):
+    def __init__(self, **filters):
+        super().__init__(slug_field="code", queryset=Language.objects.filter(**filters))
+
+    def to_internal_value(self, data):
+        # PostgreSQL does not accept the zero character.
+        if not isinstance(data, str) or "\0" in data:
+            self.fail("invalid")
+        return super().to_internal_value(data)
+
+
+class LanguageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Language
+        fields = ["code", "name", "is_active"]
+
+
+class LanguageNameSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Language
+        fields = ["code", "name"]
+
+
+class GenreSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Genre
+        fields = ["slug", "name_uz", "name_en", "name_ru"]
+
+
+@extend_schema_field(ProfileLinkSerializer(many=True))
+class CreditsField(serializers.Field):
+    def __init__(self, **kwargs):
+        super().__init__(read_only=True, **kwargs)
+
+    def to_representation(self, credits):
+        return ProfileLinkSerializer([credit.profile for credit in credits.all()], many=True).data
+
+
+class EditionLinkSerializer(serializers.ModelSerializer):
+    language = LanguageNameSerializer()
+
+    class Meta:
+        model = Edition
+        fields = ["language", "title"]
+
+
+class WorkSerializer(serializers.ModelSerializer):
+    """A novel in the list of somebody's works."""
+
+    editions = EditionLinkSerializer(source="shown_editions", many=True)
+
+    class Meta:
+        model = Novel
+        fields = ["slug", "original_title", "editions"]
+
+
+class NovelSerializer(serializers.ModelSerializer):
+    original_language = LanguageNameSerializer()
+    genres = GenreSerializer(many=True)
+    authors = CreditsField()
+    editions = EditionLinkSerializer(source="shown_editions", many=True)
+
+    class Meta:
+        model = Novel
+        fields = [
+            "slug", "original_title", "original_language", "original_url", "status", "genres", "authors", "editions",
+        ]  # fmt: skip
+
+
+class EditionSerializer(serializers.ModelSerializer):
+    """What readers see."""
+
+    language = LanguageNameSerializer()
+    translators = CreditsField()
+
+    class Meta:
+        model = Edition
+        fields = ["language", "title", "synopsis", "translators"]
+
+
+class MyEditionSerializer(EditionSerializer):
+    """What the owner sees."""
+
+    novel = serializers.SlugRelatedField(slug_field="slug", read_only=True)
+
+    class Meta(EditionSerializer.Meta):
+        fields = ["id", "novel", *EditionSerializer.Meta.fields, "state", "rights_basis", "published_at"]
+
+
+def set_credits(model, profiles, **work):
+    """Replace the authors of a novel or the translators of an edition."""
+    model.objects.filter(**work).delete()
+    model.objects.bulk_create(
+        [model(**work, profile=profile, position=position) for position, profile in enumerate(profiles)]
+    )
+
+
+def check_not_locked(editions, user):
+    if not user.is_staff and editions.locked().exists():
+        raise serializers.ValidationError("Only an admin can change this now.", code="locked")
+
+
+class EditionWriteSerializer(serializers.Serializer):
+    """The fields that an owner may send. The state and the rights are not here on purpose."""
+
+    title = serializers.CharField(max_length=200)
+    synopsis = serializers.CharField(max_length=5000, allow_blank=True, default="")
+    translators = SlugListField(Profile, default=list)
+
+
+class EditionUpdateSerializer(EditionWriteSerializer):
+    def validate_translators(self, value):
+        check_not_locked(Edition.objects.filter(pk=self.instance.pk), self.context["request"].user)
+        return value
+
+    @transaction.atomic
+    def update(self, edition, data):
+        if "translators" in data:
+            set_credits(EditionTranslator, data.pop("translators"), edition=edition)
+        for name, value in data.items():
+            setattr(edition, name, value)
+        edition.save(update_fields=list(data))
+        return edition
+
+
+class EditionCreateSerializer(EditionWriteSerializer):
+    language = LanguageField(is_active=True)
+
+    @transaction.atomic
+    def create(self, data):
+        translators = data.pop("translators")
+        edition = Edition.objects.create(**data)
+        set_credits(EditionTranslator, translators, edition=edition)
+        return edition
+
+
+class NovelCreateSerializer(EditionCreateSerializer):
+    """A novel together with its first edition. The fields are flat, so each error has a clear name."""
+
+    original_title = serializers.CharField(max_length=200)
+    original_language = LanguageField()
+    original_url = serializers.URLField(max_length=500, allow_blank=True, default="")
+    status = serializers.ChoiceField(Novel.Status.choices, default=Novel.Status.ONGOING)
+    genres = SlugListField(Genre, default=list)
+    authors = SlugListField(Profile, allow_empty=False)
+
+    @transaction.atomic
+    def create(self, data):
+        genres, authors = data.pop("genres"), data.pop("authors")
+        novel = Novel.objects.create(
+            # A Chinese title gives no slug, so the title of the first edition is the second choice.
+            slug=free_slug(Novel, to_slug(data["original_title"]) or data["title"]),
+            created_by=data["owner"],
+            **{name: data.pop(name) for name in ["original_title", "original_language", "original_url", "status"]},
+        )
+        novel.genres.set(genres)
+        set_credits(NovelAuthor, authors, novel=novel)
+        return super().create({**data, "novel": novel})
+
+
+class NovelUpdateSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(Novel.Status.choices)
+    genres = SlugListField(Genre)
+    authors = SlugListField(Profile, allow_empty=False)
+
+    def validate_authors(self, value):
+        check_not_locked(self.instance.editions, self.context["request"].user)
+        return value
+
+    @transaction.atomic
+    def update(self, novel, data):
+        if "authors" in data:
+            set_credits(NovelAuthor, data["authors"], novel=novel)
+        if "genres" in data:
+            novel.genres.set(data["genres"])
+        if "status" in data:
+            novel.status = data["status"]
+            novel.save(update_fields=["status"])
+        return novel

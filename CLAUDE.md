@@ -13,7 +13,8 @@ The docs are the plan. If the code must differ from them, say so and update the 
 
 ## Status
 
-Milestones 0 (setup) and 1 (accounts) are built. Next is milestone 2 (people and novels).
+Milestones 0 (setup), 1 (accounts) and 2 (people and novels) are built. Next is milestone 3 (writing).
+Until milestone 4, only an admin publishes an edition, in the admin panel.
 Build one milestone at a time. Start the next only when the "Done when" is true and the owner agrees.
 
 ## Commands

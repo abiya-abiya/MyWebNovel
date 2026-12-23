@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from rest_framework.exceptions import ErrorDetail
 
-from .models import User
+from .models import Profile, User
 
 
 def check_password_strength(password, user, field="password"):
@@ -95,3 +95,18 @@ class MeSerializer(serializers.ModelSerializer):
 class LoginAnswerSerializer(serializers.Serializer):
     access = serializers.CharField()
     user = MeSerializer()
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+    """A public page. Never add the email or the user ID here."""
+
+    class Meta:
+        model = Profile
+        fields = ["slug", "display_name", "bio"]
+        read_only_fields = ["slug"]
+
+
+class ProfileLinkSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Profile
+        fields = ["slug", "display_name"]

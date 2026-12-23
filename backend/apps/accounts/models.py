@@ -2,8 +2,10 @@ import uuid
 
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
-from django.db import models
+from django.db import models, transaction
 from django.db.models.functions import Lower
+
+from apps.core.slugs import free_slug
 
 
 class UserManager(BaseUserManager):
@@ -34,7 +36,7 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
-    """A person who can log in. Their public page is a separate Profile (milestone 2)."""
+    """A person who can log in. Their public page is a separate Profile."""
 
     class SiteLanguage(models.TextChoices):
         UZBEK = "uz", "Oʻzbekcha"
@@ -66,8 +68,37 @@ class User(AbstractUser):
         super().clean()
         self.email = self.email.lower()
 
+    def save(self, *args, **kwargs):
+        # Here and not in the manager, because the admin panel does not use the manager.
+        is_new = self._state.adding
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if is_new:
+                Profile.objects.create(user=self, display_name=self.username, created_by=self)
+
     def __str__(self):
         return self.username
+
+
+class Profile(models.Model):
+    """The public page of a person. Without a user, it is a person who has no account here."""
+
+    user = models.OneToOneField(User, on_delete=models.SET_NULL, null=True, blank=True)
+    slug = models.SlugField(max_length=80, unique=True, blank=True, help_text="Empty: made from the name.")
+    display_name = models.CharField(max_length=150)
+    bio = models.TextField(max_length=1000, blank=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="created_profiles"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = free_slug(Profile, self.display_name)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.display_name} ({self.slug})"
 
 
 class RefreshToken(models.Model):

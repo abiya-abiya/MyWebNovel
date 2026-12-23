@@ -1,4 +1,4 @@
-from rest_framework.throttling import SimpleRateThrottle
+from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
 
 
 class EmailThrottle(SimpleRateThrottle):
@@ -20,3 +20,12 @@ class LoginEmailThrottle(EmailThrottle):
 
 class ForgotEmailThrottle(EmailThrottle):
     scope = "forgot-email"
+
+
+class CreateThrottle(UserRateThrottle):
+    """Counts new profiles, novels and editions together. Reading is not counted."""
+
+    scope = "create"
+
+    def allow_request(self, request, view):
+        return request.method != "POST" or super().allow_request(request, view)

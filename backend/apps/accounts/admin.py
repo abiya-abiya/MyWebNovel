@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 
-from .models import User
+from .models import Profile, User
 
 
 @admin.register(User)
@@ -20,3 +20,11 @@ class UserAdmin(DjangoUserAdmin):
     add_fieldsets = [
         (None, {"fields": ["email", "username", "usable_password", "password1", "password2"]}),
     ]
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ["display_name", "slug", "user", "created_at"]
+    search_fields = ["display_name", "slug"]
+    autocomplete_fields = ["user", "created_by"]
+    ordering = ["-created_at"]

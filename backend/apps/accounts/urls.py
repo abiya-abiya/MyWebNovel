@@ -15,4 +15,7 @@ urlpatterns = [
     path("auth/email/change", views.ChangeEmailView.as_view()),
     path("auth/email/confirm", views.ConfirmEmailView.as_view()),
     path("me", views.MeView.as_view()),
+    path("me/profile", views.MyProfileView.as_view()),
+    path("profiles", views.ProfileListView.as_view()),
+    path("profiles/<slug:slug>", views.ProfileView.as_view()),
 ]
