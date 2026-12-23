@@ -6,7 +6,8 @@ from apps.accounts.models import Profile
 from apps.accounts.serializers import ProfileLinkSerializer
 from apps.core.slugs import free_slug, to_slug
 
-from .models import Edition, EditionTranslator, Genre, Language, Novel, NovelAuthor
+from .chapters import save_paragraphs
+from .models import Chapter, Edition, EditionTranslator, Genre, Language, Novel, NovelAuthor, Paragraph
 
 
 @extend_schema_field(serializers.ListField(child=serializers.SlugField()))
@@ -215,3 +216,59 @@ class NovelUpdateSerializer(serializers.Serializer):
             novel.status = data["status"]
             novel.save(update_fields=["status"])
         return novel
+
+
+class ParagraphSerializer(serializers.ModelSerializer):
+    id = serializers.UUIDField()  # Not read-only: the editor makes the ID of a new paragraph.
+
+    class Meta:
+        model = Paragraph
+        fields = ["id", "text"]
+
+
+class ChapterRowSerializer(serializers.ModelSerializer):
+    """A chapter in a list, without its text."""
+
+    class Meta:
+        model = Chapter
+        fields = ["id", "number", "title", "state", "published_at", "updated_at"]
+        read_only_fields = ["state", "published_at"]
+
+
+class ChapterCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Chapter
+        fields = ["number", "title"]
+        extra_kwargs = {"number": {"required": False}}
+
+    def validate_number(self, value):
+        chapters = self.context["edition"].chapters
+        if self.instance:
+            chapters = chapters.exclude(pk=self.instance.pk)
+        if chapters.filter(number=value).exists():
+            raise serializers.ValidationError("This number is taken.", code="unique")
+        return value
+
+
+class ChapterSerializer(ChapterCreateSerializer):
+    """A chapter with its text, for the owner."""
+
+    updated_at = serializers.DateTimeField()
+    paragraphs = ParagraphSerializer(many=True, max_length=5000)
+
+    class Meta:
+        model = Chapter
+        fields = ["id", "edition", "number", "title", "state", "published_at", "updated_at", "paragraphs"]
+        read_only_fields = ["edition", "state", "published_at"]
+        extra_kwargs = {"title": {"required": True}}
+
+    def validate_paragraphs(self, value):
+        if not value and self.instance.state == Chapter.State.PUBLISHED:
+            raise serializers.ValidationError("A published chapter needs text.", code="empty")
+        return value
+
+    def update(self, chapter, data):
+        save_paragraphs(chapter, data["paragraphs"])
+        chapter.number, chapter.title = data["number"], data["title"]
+        chapter.save()
+        return chapter

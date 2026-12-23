@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "types": ["node"],
+    "module": "commonjs",
+    "incremental": false,
+    "outDir": ".next/test",
+    "rootDir": "src/lib",
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["src/lib/*.test.ts"]
+}

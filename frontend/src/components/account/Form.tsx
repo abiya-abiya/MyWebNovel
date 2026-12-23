@@ -8,7 +8,7 @@ import styles from "./Form.module.css";
 const noError: ApiError = { code: "", fields: {} };
 
 /** Turns the error codes of the API into text in the site language. */
-function useErrorText() {
+export function useErrorText() {
   const t = useTranslations("Errors");
   return (code: string, field = "") => {
     for (const key of [`${field}_${code}`, code]) {
@@ -47,9 +47,9 @@ export function Form<T>({ submitLabel, send, onDone, children }: FormProps<T>) {
     }
     setError(result.error);
     const firstWrong = [...form.elements].find(
-      (element) => element instanceof HTMLInputElement && result.error.fields[element.name],
+      (element) => "name" in element && result.error.fields[element.name as string],
     );
-    (firstWrong as HTMLInputElement | undefined)?.focus();
+    (firstWrong as HTMLElement | undefined)?.focus();
   }
 
   const general = error.fields.non_field_errors?.[0] ?? (error.code !== "invalid" ? error.code : "");
@@ -75,32 +75,54 @@ type FieldProps = {
   label: string;
   hint?: string;
   type?: "text" | "email" | "password";
-  autoComplete: string;
+  autoComplete?: string;
+  defaultValue?: string;
+  /** A tall field for long text. */
+  multiline?: boolean;
+  /** With options, the field is a list to choose from. */
+  options?: { value: string; label: string }[];
   errors: ApiError["fields"];
 };
 
-export function Field({ name, label, hint, type = "text", autoComplete, errors }: FieldProps) {
+export function Field(props: FieldProps) {
+  const { name, label, hint, type = "text", autoComplete = "off", defaultValue, multiline, options, errors } = props;
   const id = useId();
   const t = useTranslations("Form");
   const errorText = useErrorText();
   const [visible, setVisible] = useState(false);
   const code = errors[name]?.[0];
   const note = code ? errorText(code, name) : hint;
+  const shared = {
+    id,
+    name,
+    defaultValue,
+    "aria-invalid": code ? true : undefined,
+    "aria-describedby": note ? `${id}-note` : undefined,
+  };
 
   return (
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
       <div className={styles.inputRow}>
-        <input
-          id={id}
-          name={name}
-          type={visible ? "text" : type}
-          autoComplete={autoComplete}
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-invalid={code ? true : undefined}
-          aria-describedby={note ? `${id}-note` : undefined}
-        />
+        {options ? (
+          <select {...shared}>
+            {options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        ) : multiline ? (
+          <textarea {...shared} rows={6} />
+        ) : (
+          <input
+            {...shared}
+            type={visible ? "text" : type}
+            autoComplete={autoComplete}
+            autoCapitalize={autoComplete === "off" ? undefined : "none"}
+            spellCheck={autoComplete === "off" ? undefined : false}
+          />
+        )}
         {type === "password" && (
           <button type="button" aria-pressed={visible} onClick={() => setVisible(!visible)}>
             {visible ? t("hide") : t("show")}

@@ -20,7 +20,8 @@
   "AccountMenu": {
     "label": "Hisob",
     "login": "Kirish",
-    "register": "Roʻyxatdan oʻtish"
+    "register": "Roʻyxatdan oʻtish",
+    "works": "Asarlarim"
   },
   "Form": {
     "email": "Email",
@@ -102,11 +103,76 @@
     "status": "Holati",
     "status_ongoing": "Davom etmoqda",
     "status_completed": "Tugagan",
-    "status_on_hold": "Toʻxtatib turilgan"
+    "status_on_hold": "Toʻxtatib turilgan",
+    "translate": "Tarjima qoʻshish"
   },
   "ErrorPage": {
     "title": "Sahifa ochilmadi",
     "again": "Qayta urinish"
+  },
+  "Works": {
+    "title": "Asarlarim",
+    "empty": "Hali asaringiz yoʻq.",
+    "new": "Yangi roman",
+    "state_draft": "Qoralama",
+    "state_pending": "Tekshirilmoqda",
+    "state_published": "Chop etilgan",
+    "state_rejected": "Rad etilgan",
+    "state_hidden": "Administrator yashirgan"
+  },
+  "NewWork": {
+    "title": "Yangi asar",
+    "aboutNovel": "Roman",
+    "aboutEdition": "Oʻqiladigan matn",
+    "translationOf": "“{title}” uchun tarjima",
+    "originalTitle": "Asl nomi",
+    "originalLanguage": "Asl tili",
+    "authors": "Muallif",
+    "authorsHint": "Ism yoki foydalanuvchi nomi boʻyicha qidiring.",
+    "translators": "Tarjimon",
+    "genres": "Janrlar",
+    "language": "Til",
+    "editionTitle": "Shu tildagi nomi",
+    "synopsis": "Qisqacha mazmuni",
+    "submit": "Qoralama yaratish"
+  },
+  "People": {
+    "addMe": "Oʻzimni qoʻshish",
+    "addNew": "“{name}” ismli yangi shaxs qoʻshish",
+    "remove": "{name}: olib tashlash"
+  },
+  "Edition": {
+    "chapters": "Boblar",
+    "noChapters": "Hali bob yoʻq.",
+    "newChapter": "Yangi bob",
+    "chapter": "{number}-bob",
+    "edit": "Nomi va mazmunini oʻzgartirish",
+    "save": "Saqlash",
+    "saved": "Saqlandi.",
+    "open": "Sahifasini ochish",
+    "addLanguage": "Boshqa til qoʻshish",
+    "delete": "Asarni oʻchirish",
+    "deleteSure": "Asar va uning barcha boblari butunlay oʻchiriladi. Davom etasizmi?"
+  },
+  "Editor": {
+    "back": "Boblar roʻyxati",
+    "number": "Bob raqami",
+    "title": "Bob nomi",
+    "text": "Bob matni",
+    "bold": "Qalin",
+    "italic": "Kursiv",
+    "undo": "Bekor qilish",
+    "redo": "Qaytarish",
+    "save": "Saqlash",
+    "saving": "Saqlanmoqda…",
+    "saved": "Saqlandi",
+    "unsaved": "Saqlanmagan oʻzgarishlar bor",
+    "publish": "Chop etish",
+    "unpublish": "Qoralamaga qaytarish",
+    "liveHint": "Bu bob chop etilgan: saqlagan oʻzgarishlaringizni oʻquvchilar darhol koʻradi.",
+    "leave": "Saqlanmagan matn yoʻqoladi. Sahifadan chiqasizmi?",
+    "delete": "Bobni oʻchirish",
+    "deleteSure": "Bob matni butunlay oʻchiriladi. Davom etasizmi?"
   },
   "Errors": {
     "unknown": "Xatolik yuz berdi. Qayta urinib koʻring.",
@@ -148,6 +214,16 @@
     "not_a_list": "Bu yerda roʻyxat boʻlishi kerak.",
     "authors_max_length": "Koʻpi bilan 20 ta muallif yozing.",
     "translators_max_length": "Koʻpi bilan 20 ta tarjimon yozing.",
-    "genres_max_length": "Koʻpi bilan 20 ta janr tanlang."
+    "genres_max_length": "Koʻpi bilan 20 ta janr tanlang.",
+    "hidden_by_admin": "Bu bobni administrator yashirgan.",
+    "chapter_changed": "Bu bob boshqa oynada oʻzgartirilgan. Yangi matningizni nusxalab oling, sahifani yangilang va qayta kiriting.",
+    "wrong_chapter": "Matnning bir qismi boshqa bobga tegishli. Uni qaytadan yozing.",
+    "paragraphs_empty": "Avval bob matnini yozing.",
+    "paragraphs_max_length": "Bitta xatboshi 10 000 ta belgidan oshmasin.",
+    "number_unique": "Bu raqamli bob allaqachon bor.",
+    "number_invalid": "Bob raqamini yozing.",
+    "min_value": "Bu son juda kichik.",
+    "max_value": "Bu son juda katta.",
+    "null": "Bu maydonni toʻldiring."
   }
 }

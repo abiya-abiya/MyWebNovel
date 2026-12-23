@@ -1,6 +1,6 @@
 # API, version 1
 
-Base address: `/api/v1/`. JSON, except image and file uploads. Lists have pages of 20 (`?page=2`), except genres and languages.
+Base address: `/api/v1/`. JSON, except image and file uploads. Lists have pages of 20 (`?page=2`), except genres, languages, my editions and their chapters.
 Access: **G** guest, **U** logged-in user, **V** verified user, **O** edition owner. An admin can do everything O can.
 
 `{lang}` is the reading language (`uz`, `en`, `ru`). The site's own language is handled by the frontend.
@@ -70,9 +70,9 @@ Example of the chapter answer. `languages` contains only editions that have this
 | POST `/novels/{slug}/editions` | V | Add a translation |
 | GET, PATCH, DELETE `/editions/{id}` | O | Manage title and synopsis, and translators before approval. Delete only before first publication |
 | POST `/editions/{id}/submit` | O | Send to admin review |
-| GET, POST `/editions/{id}/chapters` | O | All chapters including drafts, or add one |
-| GET, PUT, DELETE `/chapters/{id}` | O | Edit. PUT sends the full paragraph list (rules in 02) |
-| POST `/chapters/{id}/publish` | O | Publish |
+| GET, POST `/editions/{id}/chapters` | O | All chapters including drafts, without their text. Or add one: without `number` it gets the next number |
+| GET, PUT, DELETE `/chapters/{id}` | O | Edit. PUT sends `number`, `title`, the last known `updated_at` and the full paragraph list (rules in 02). Delete only before first publication |
+| POST `/chapters/{id}/publish` | O | Publish. An empty chapter is refused |
 | POST `/chapters/{id}/unpublish` | O | Back to draft |
 
 ## Comments, likes, library

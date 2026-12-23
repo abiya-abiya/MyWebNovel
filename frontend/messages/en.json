@@ -20,7 +20,8 @@
   "AccountMenu": {
     "label": "Account",
     "login": "Log in",
-    "register": "Register"
+    "register": "Register",
+    "works": "My works"
   },
   "Form": {
     "email": "Email",
@@ -102,11 +103,76 @@
     "status": "Status",
     "status_ongoing": "Ongoing",
     "status_completed": "Completed",
-    "status_on_hold": "On hold"
+    "status_on_hold": "On hold",
+    "translate": "Add a translation"
   },
   "ErrorPage": {
     "title": "The page did not open",
     "again": "Try again"
+  },
+  "Works": {
+    "title": "My works",
+    "empty": "You have no works yet.",
+    "new": "New novel",
+    "state_draft": "Draft",
+    "state_pending": "In review",
+    "state_published": "Published",
+    "state_rejected": "Rejected",
+    "state_hidden": "Hidden by an admin"
+  },
+  "NewWork": {
+    "title": "New work",
+    "aboutNovel": "The novel",
+    "aboutEdition": "The text to read",
+    "translationOf": "Translation of “{title}”",
+    "originalTitle": "Original title",
+    "originalLanguage": "Original language",
+    "authors": "Author",
+    "authorsHint": "Search by name or username.",
+    "translators": "Translator",
+    "genres": "Genres",
+    "language": "Language",
+    "editionTitle": "Title in this language",
+    "synopsis": "Synopsis",
+    "submit": "Create draft"
+  },
+  "People": {
+    "addMe": "Add myself",
+    "addNew": "Add “{name}” as a new person",
+    "remove": "Remove {name}"
+  },
+  "Edition": {
+    "chapters": "Chapters",
+    "noChapters": "No chapters yet.",
+    "newChapter": "New chapter",
+    "chapter": "Chapter {number}",
+    "edit": "Change the title and synopsis",
+    "save": "Save",
+    "saved": "Saved.",
+    "open": "Open its page",
+    "addLanguage": "Add another language",
+    "delete": "Delete this work",
+    "deleteSure": "The work and all its chapters will be deleted forever. Continue?"
+  },
+  "Editor": {
+    "back": "All chapters",
+    "number": "Chapter number",
+    "title": "Chapter title",
+    "text": "Chapter text",
+    "bold": "Bold",
+    "italic": "Italic",
+    "undo": "Undo",
+    "redo": "Redo",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "unsaved": "There are unsaved changes",
+    "publish": "Publish",
+    "unpublish": "Back to draft",
+    "liveHint": "This chapter is published: readers see your changes as soon as you save.",
+    "leave": "Your unsaved text will be lost. Leave this page?",
+    "delete": "Delete chapter",
+    "deleteSure": "The text of this chapter will be deleted forever. Continue?"
   },
   "Errors": {
     "unknown": "Something went wrong. Try again.",
@@ -148,6 +214,16 @@
     "not_a_list": "This must be a list.",
     "authors_max_length": "List at most 20 authors.",
     "translators_max_length": "List at most 20 translators.",
-    "genres_max_length": "Choose at most 20 genres."
+    "genres_max_length": "Choose at most 20 genres.",
+    "hidden_by_admin": "An admin has hidden this chapter.",
+    "chapter_changed": "This chapter was changed in another window. Copy your new text, reload the page and add it again.",
+    "wrong_chapter": "A part of the text belongs to another chapter. Type it again.",
+    "paragraphs_empty": "Write the text of the chapter first.",
+    "paragraphs_max_length": "One paragraph can have at most 10,000 characters.",
+    "number_unique": "A chapter with this number already exists.",
+    "number_invalid": "Write the chapter number.",
+    "min_value": "This number is too small.",
+    "max_value": "This number is too big.",
+    "null": "Fill in this field."
   }
 }

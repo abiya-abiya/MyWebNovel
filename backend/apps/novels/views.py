@@ -1,6 +1,7 @@
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Prefetch
+from django.db.models import Exists, Max, OuterRef, Prefetch
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView
@@ -11,8 +12,11 @@ from apps.accounts.models import Profile
 from apps.accounts.throttles import CreateThrottle
 from apps.core.permissions import IsVerified
 
-from .models import Edition, Genre, Language, Novel
+from .models import Chapter, Edition, Genre, Language, Novel, Paragraph
 from .serializers import (
+    ChapterCreateSerializer,
+    ChapterRowSerializer,
+    ChapterSerializer,
     EditionCreateSerializer,
     EditionSerializer,
     EditionUpdateSerializer,
@@ -30,6 +34,12 @@ class LanguagePublished(APIException):
     status_code = 409
     default_code = "language_published"
     default_detail = "This novel already has a published edition in this language."
+
+
+class ChapterChanged(APIException):
+    status_code = 409
+    default_code = "chapter_changed"
+    default_detail = "The chapter was changed in another tab."
 
 
 def with_editions(novels, editions):
@@ -159,14 +169,15 @@ class MyEditions:
 
 
 class MyEditionListView(MyEditions, ListAPIView):
+    pagination_class = None
+
     def get_queryset(self):
         return super().get_queryset().filter(owner=self.request.user).order_by("-created_at", "-id")
 
 
 class MyEditionView(MyEditions, RetrieveAPIView):
     def get_queryset(self):
-        editions = super().get_queryset()
-        return editions if self.request.user.is_staff else editions.filter(owner=self.request.user)
+        return super().get_queryset().managed_by(self.request.user)
 
     @extend_schema(request=EditionUpdateSerializer)
     def patch(self, request, pk):
@@ -189,3 +200,112 @@ class MyEditionView(MyEditions, RetrieveAPIView):
             if not novel.editions.exists():
                 novel.delete()
         return Response(status=204)
+
+
+class MyChapterListView(GenericAPIView):
+    """All chapters of my edition, drafts too, without their text."""
+
+    permission_classes = [IsAuthenticated]
+    serializer_class = ChapterCreateSerializer
+    queryset = Edition.objects.all()
+
+    def get_queryset(self):
+        return super().get_queryset().managed_by(self.request.user)
+
+    @extend_schema(responses=ChapterRowSerializer(many=True))
+    def get(self, request, pk):
+        return Response(ChapterRowSerializer(self.get_object().chapters.all(), many=True).data)
+
+    @extend_schema(responses={201: ChapterSerializer})
+    @method_decorator(transaction.atomic)
+    def post(self, request, pk):
+        # The lock gives two new chapters at the same moment two different numbers.
+        edition = get_object_or_404(self.get_queryset().select_for_update(), pk=pk)
+        serializer = self.get_serializer(data=request.data, context={"edition": edition})
+        serializer.is_valid(raise_exception=True)
+        if "number" not in serializer.validated_data:
+            last = edition.chapters.aggregate(last=Max("number"))["last"]
+            serializer.validated_data["number"] = 1 if last is None else last + 1
+        return Response(ChapterSerializer(serializer.save(edition=edition)).data, status=201)
+
+
+class MyChapter(GenericAPIView):
+    """Base for one chapter that this person may manage. Others get 404."""
+
+    permission_classes = [IsAuthenticated]
+    serializer_class = ChapterSerializer
+    queryset = Chapter.objects.all()
+
+    def get_queryset(self):
+        editions = Edition.objects.managed_by(self.request.user)
+        shown = Paragraph.objects.filter(is_removed=False)
+        return super().get_queryset().filter(edition__in=editions).prefetch_related(Prefetch("paragraphs", shown))
+
+    def get_locked(self):
+        """For changes: a second save waits here for the first one."""
+        chapters = self.get_queryset().select_related("edition").select_for_update()
+        return get_object_or_404(chapters, pk=self.kwargs["pk"])
+
+    def answer(self):
+        return Response(ChapterSerializer(self.get_object()).data)
+
+
+class MyChapterView(MyChapter):
+    def get(self, request, pk):
+        return self.answer()
+
+    @method_decorator(transaction.atomic)
+    def put(self, request, pk):
+        chapter = self.get_locked()
+        serializer = self.get_serializer(chapter, request.data, context={"edition": chapter.edition})
+        serializer.is_valid(raise_exception=True)
+        if serializer.validated_data["updated_at"] != chapter.updated_at:
+            raise ChapterChanged
+        serializer.save()
+        return self.answer()
+
+    @extend_schema(responses={204: None})
+    @method_decorator(transaction.atomic)
+    def delete(self, request, pk):
+        chapter = self.get_locked()
+        if chapter.published_at or chapter.state == Chapter.State.HIDDEN:
+            raise PermissionDenied(code="already_published")
+        chapter.delete()
+        return Response(status=204)
+
+
+# Without updated_at. It belongs to the text: if publishing changed it, a tab with old text would
+# get a fresh stamp here, and could then overwrite the text of another tab.
+STATE_FIELDS = ["state", "published_at"]
+
+
+class PublishChapterView(MyChapter):
+    """Readers see it only when the edition is published too."""
+
+    @extend_schema(request=None)
+    @method_decorator(transaction.atomic)
+    def post(self, request, pk):
+        chapter = self.get_locked()
+        check_not_hidden(chapter)
+        if not chapter.paragraphs.all():
+            raise ValidationError({"paragraphs": ["Write something first."]}, code="empty")
+        chapter.state = Chapter.State.PUBLISHED
+        chapter.save(update_fields=STATE_FIELDS)
+        return self.answer()
+
+
+class UnpublishChapterView(MyChapter):
+    @extend_schema(request=None)
+    @method_decorator(transaction.atomic)
+    def post(self, request, pk):
+        chapter = self.get_locked()
+        check_not_hidden(chapter)
+        chapter.state = Chapter.State.DRAFT
+        chapter.save(update_fields=STATE_FIELDS)
+        return self.answer()
+
+
+def check_not_hidden(chapter):
+    # An admin hid it. The owner must not be able to bring it back.
+    if chapter.state == Chapter.State.HIDDEN:
+        raise PermissionDenied(code="hidden_by_admin")

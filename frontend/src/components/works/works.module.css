@@ -1,0 +1,245 @@
+.title {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.625rem, 5vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.formTitle {
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+}
+
+.note,
+.muted {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.list {
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.row {
+  display: inline-block;
+  padding: 0.25rem 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.button,
+.quiet,
+.danger {
+  display: inline-block;
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--control);
+  border-radius: 0.375rem;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.danger {
+  margin-top: 2rem;
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.button:disabled,
+.quiet:disabled,
+.danger:disabled,
+.toolbar button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.details {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.details summary {
+  padding: 0.5rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.genres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.genres legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.genres label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.genres input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--action);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  padding-left: 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.chips button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  list-style: none;
+}
+
+.results button {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.results button:hover {
+  background: var(--soft);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.toolbar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.5rem 0;
+  background: var(--background);
+}
+
+.toolbar button {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: var(--soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.toolbar button[aria-pressed="true"] {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.text {
+  min-height: 16rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--control);
+  border-radius: 0.375rem;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.text p {
+  margin: 0 0 1em;
+}
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 0;
+  background: var(--background);
+}

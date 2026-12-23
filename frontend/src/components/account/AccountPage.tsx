@@ -9,7 +9,9 @@ type Name =
   | "ResetPassword"
   | "VerifyEmail"
   | "ConfirmEmail"
-  | "Account";
+  | "Account"
+  | "Works"
+  | "NewWork";
 
 export async function pageTitle(name: Name) {
   const t = await getTranslations(name);

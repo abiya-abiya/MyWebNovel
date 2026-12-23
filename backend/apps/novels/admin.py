@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Edition, EditionTranslator, Genre, Language, Novel, NovelAuthor
+from .models import Chapter, Edition, EditionTranslator, Genre, Language, Novel, NovelAuthor
 
 
 class NovelAuthorInline(admin.TabularInline):
@@ -49,3 +49,13 @@ class EditionAdmin(admin.ModelAdmin):
     readonly_fields = ["published_at"]
     inlines = [EditionTranslatorInline]
     ordering = ["-created_at"]
+
+
+@admin.register(Chapter)
+class ChapterAdmin(admin.ModelAdmin):
+    list_display = ["__str__", "edition", "state", "published_at"]
+    list_filter = ["state"]
+    list_select_related = ["edition__language"]
+    search_fields = ["title", "edition__title"]
+    autocomplete_fields = ["edition"]
+    readonly_fields = ["published_at", "updated_at"]

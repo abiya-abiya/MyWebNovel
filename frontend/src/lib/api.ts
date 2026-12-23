@@ -20,10 +20,12 @@ export type Person = { slug: string; display_name: string };
 export type EditionLink = { language: { code: string; name: string }; title: string };
 export type Work = { slug: string; original_title: string; editions: EditionLink[] };
 export type Profile = Person & { bio: string };
+export type Genre = { slug: string; name_uz: string; name_en: string; name_ru: string };
+export type Language = { code: string; name: string; is_active: boolean };
 export type Novel = Work & {
   original_language: { code: string; name: string };
   status: "ongoing" | "completed" | "on_hold";
-  genres: { slug: string; name_uz: string; name_en: string; name_ru: string }[];
+  genres: Genre[];
   authors: Person[];
 };
 export type Edition = EditionLink & { synopsis: string; translators: Person[] };
@@ -40,6 +42,9 @@ export const getProfile = (slug: string) => get<Profile>(`profiles/${encodeURICo
 export const getNovel = (slug: string) => get<Novel>(`novels/${encodeURIComponent(slug)}`);
 export const getEdition = (slug: string, language: string) =>
   get<Edition>(`novels/${encodeURIComponent(slug)}/${encodeURIComponent(language)}`);
+
+export const getGenres = async () => (await get<Genre[]>("genres")) ?? [];
+export const getLanguages = async () => (await get<Language[]>("languages")) ?? [];
 
 /** Every published work of a person. */
 export async function getWorks(slug: string, role: "author" | "translator"): Promise<Work[]> {

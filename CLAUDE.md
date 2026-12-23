@@ -13,7 +13,7 @@ The docs are the plan. If the code must differ from them, say so and update the 
 
 ## Status
 
-Milestones 0 (setup), 1 (accounts) and 2 (people and novels) are built. Next is milestone 3 (writing).
+Milestones 0 (setup), 1 (accounts), 2 (people and novels) and 3 (writing) are built. Next is milestone 4 (approval).
 Until milestone 4, only an admin publishes an edition, in the admin panel.
 Build one milestone at a time. Start the next only when the "Done when" is true and the owner agrees.
 
@@ -29,7 +29,7 @@ python manage.py makemigrations --check --dry-run
 
 cd frontend
 npm run dev
-npm run check-messages && npm run typecheck && npm run build
+npm run check-messages && npm run typecheck && npm test && npm run build
 ```
 
 `createsuperuser` asks questions, so the owner runs it himself.
@@ -44,6 +44,7 @@ In development, emails are printed in the Django terminal, not sent.
 - Credits (author, translator) point to a Profile, never to a User. A Profile can exist without an account.
 - A Novel has one Edition for each language. Readers switch language by chapter number.
 - Comments belong to a paragraph with a permanent ID. Users can write unlimited comments. One like per user for each novel and each comment.
+- The editor makes the ID of a new paragraph, and the server never changes it. This logic is in `frontend/src/lib/paragraphs.ts` and `backend/apps/novels/chapters.py`.
 - An admin approves each new edition once. After that its chapters publish freely.
 - An edition whose rights are "not confirmed" stays a private draft.
 - The site language and the reading language are separate.

@@ -105,7 +105,8 @@ Deleting the last edition of a novel that was never published also deletes the n
 
 **Chapter**: `edition`, `number`, `title`, `state` (draft, published, hidden), `published_at`, `updated_at`. Unique: edition + number.
 Language switching uses the same `number` in another edition. A prologue is chapter 0.
-Readers see a chapter only when both the chapter and its edition are published.
+Readers see a chapter only when both the chapter and its edition are published. The owner may publish chapters while the edition still waits for approval.
+A chapter can be deleted only before its first publication. After that, the owner moves it back to draft. A chapter hidden by an admin can be edited, but the owner cannot publish or delete it.
 
 **Paragraph**: `id` (UUID, **permanent**), `chapter`, `position`, `text`, `comment_count`, `is_removed`
 
@@ -136,17 +137,19 @@ When a chapter is saved, the editor sends the full ordered list of paragraphs wi
 | Change by the author | Result |
 |---|---|
 | Text edited or paragraph moved | Same ID, comments stay |
-| New paragraph | New ID, no comments |
+| New paragraph | New ID, no comments. The editor makes the ID (a random UUID) |
 | Paragraph split in two | The first half keeps the ID and comments |
 | Two paragraphs joined | The first ID stays, the second is removed |
 | Paragraph deleted, no comments | The row is deleted |
 | Paragraph deleted, has comments | `is_removed` is set. Readers no longer see it, but reports and history still work |
 
+An empty line is not a paragraph and is not saved. "Enter" at the start of a paragraph leaves the ID with the text. Cut and paste keeps the ID, and a copy gets a new one. If the author deletes a paragraph with comments and then presses "undo", it comes back with its comments.
+
 The server must reject an ID that belongs to another chapter. Without this check, one author could change another author's text.
 
-The save also sends the chapter's last known `updated_at`. If it is old, the server refuses, so two open browser tabs cannot overwrite each other.
+The save also sends the chapter's last known `updated_at`. If it is old, the server refuses, so two open browser tabs cannot overwrite each other. Publishing does not change `updated_at`, because it does not change the text.
 
-**Text format:** plain text with only bold and italic marks. The website turns those marks into React elements and never inserts raw HTML. This blocks script attacks.
+**Text format:** plain text with only bold and italic marks: `**bold**` and `*italic*`. Each mark switches bold or italic on or off. A real star is saved as `\*` and a real backslash as `\\`. One paragraph has at most 10,000 characters, and one chapter at most 5,000 paragraphs. The website turns those marks into React elements and never inserts raw HTML. This blocks script attacks.
 
 **Counting:** `comment_count` and `like_count` are updated in the same transaction as the comment or like, using a database-level add, so opening a chapter needs no counting. Deleted and hidden comments do not count.
 

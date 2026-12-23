@@ -12,9 +12,14 @@ export function AccountMenu() {
   return (
     <nav aria-label={t("label")} className={styles.menu}>
       {user && (
-        <Link href="/account" className={styles.link}>
-          {user.username}
-        </Link>
+        <>
+          <Link href="/works" className={styles.link}>
+            {t("works")}
+          </Link>
+          <Link href="/account" className={styles.link}>
+            {user.username}
+          </Link>
+        </>
       )}
       {user === null && (
         <>

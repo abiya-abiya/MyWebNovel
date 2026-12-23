@@ -123,7 +123,11 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "MyWebNovel API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
-    "ENUM_NAME_OVERRIDES": {"NovelStatusEnum": "apps.novels.models.Novel.Status"},
+    "ENUM_NAME_OVERRIDES": {
+        "NovelStatusEnum": "apps.novels.models.Novel.Status",
+        "EditionStateEnum": "apps.novels.models.Edition.State",
+        "ChapterStateEnum": "apps.novels.models.Chapter.State",
+    },
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
 }
 

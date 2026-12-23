@@ -13,4 +13,8 @@ urlpatterns = [
     path("novels/<slug:slug>/<slug:lang>", views.EditionView.as_view()),
     path("me/editions", views.MyEditionListView.as_view()),
     path("editions/<int:pk>", views.MyEditionView.as_view()),
+    path("editions/<int:pk>/chapters", views.MyChapterListView.as_view()),
+    path("chapters/<int:pk>", views.MyChapterView.as_view()),
+    path("chapters/<int:pk>/publish", views.PublishChapterView.as_view()),
+    path("chapters/<int:pk>/unpublish", views.UnpublishChapterView.as_view()),
 ]

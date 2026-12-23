@@ -206,7 +206,7 @@ class ManageTests(NovelTestCase):
 
     def test_my_editions(self):
         self.make_edition("en", self.vali)
-        titles = [row["title"] for row in self.call("get", "me/editions", user=self.ali).json()["results"]]
+        titles = [row["title"] for row in self.call("get", "me/editions", user=self.ali).json()]
         self.assertEqual(titles, ["Title uz"])
         self.assertEqual(self.call("get", "me/editions").status_code, 401)
 

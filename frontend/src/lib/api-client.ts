@@ -9,6 +9,7 @@ export type User = {
   username: string;
   is_email_verified: boolean;
   site_language: "uz" | "en" | "ru";
+  profile: { slug: string; display_name: string };
 };
 
 export type LoginAnswer = { access: string; user: User };
@@ -65,7 +66,11 @@ export function refresh(): Promise<RefreshResult> {
 }
 
 /** One request. If the access token is too old, get a new one and try once more. */
-export async function api<T = null>(method: "GET" | "POST" | "PATCH", path: string, body?: unknown) {
+export async function api<T = null>(
+  method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
+  path: string,
+  body?: unknown,
+) {
   const result = await send<T>(method, path, body);
   if (result.ok || result.status !== 401) return result;
   const login = await refresh();

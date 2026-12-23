@@ -7,7 +7,7 @@ One milestone at a time. Each ends with something that works, and the next start
 | 0 (built) | Setup | Two folders (`backend`, `frontend`), PostgreSQL in Docker, custom User model, tests on GitHub, interface text in three language files from the first page | An empty site opens in Uzbek, English and Russian and talks to the API |
 | 1 (built) | Accounts | Register, verify, login, refresh, logout, reset, change email and password | A new person can register, forget their password and get back in |
 | 2 (built) | People and novels | Profiles, genres, languages, novels, editions, authors, translators | Clicking an author's name shows all their works |
-| 3 | Writing | My works, chapter editor, paragraph IDs, draft and publish | Every row of the paragraph table in 02 has a passing test |
+| 3 (built) | Writing | My works, chapter editor, paragraph IDs, draft and publish | Every row of the paragraph table in 02 has a passing test |
 | 4 | Approval | Submit, approve, reject, rights basis with proof file, hide. Until then, only an admin publishes, in the admin panel | Nothing becomes public without approval, tested by trying to go around it |
 | 5 | Reading | Catalogue, search, novel page, reader, language switch | A guest on a phone can find a novel and switch language in the middle |
 | 6 | Comments and likes | Slide-in panel, counts, replies, likes | Counts stay correct after adding, deleting and hiding comments |

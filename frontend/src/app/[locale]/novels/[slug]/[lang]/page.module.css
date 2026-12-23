@@ -51,3 +51,7 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+.translate {
+  margin: 2rem 0 0;
+}

@@ -85,10 +85,18 @@ class ChangeEmailSerializer(CurrentPasswordSerializer):
     email = EmailField(max_length=254, validators=[check_email_is_free])
 
 
+class ProfileLinkSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Profile
+        fields = ["slug", "display_name"]
+
+
 class MeSerializer(serializers.ModelSerializer):
+    profile = ProfileLinkSerializer(read_only=True)
+
     class Meta:
         model = User
-        fields = ["id", "email", "username", "is_email_verified", "site_language"]
+        fields = ["id", "email", "username", "is_email_verified", "site_language", "profile"]
         read_only_fields = ["id", "email", "username", "is_email_verified"]
 
 
@@ -104,9 +112,3 @@ class ProfileSerializer(serializers.ModelSerializer):
         model = Profile
         fields = ["slug", "display_name", "bio"]
         read_only_fields = ["slug"]
-
-
-class ProfileLinkSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Profile
-        fields = ["slug", "display_name"]

@@ -1,4 +1,7 @@
+import uuid
+
 from django.conf import settings
+from django.core.validators import MaxValueValidator
 from django.db import models
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
@@ -81,6 +84,9 @@ class Novel(models.Model):
 class EditionQuerySet(models.QuerySet):
     def published(self):
         return self.filter(state=Edition.State.PUBLISHED)
+
+    def managed_by(self, user):
+        return self if user.is_staff else self.filter(owner=user)
 
     def locked(self):
         """Sent to an admin, or published at least once. Only an admin may change the credits and the rights."""
@@ -168,3 +174,51 @@ class EditionTranslator(Credit):
 
     class Meta(Credit.Meta):
         constraints = [models.UniqueConstraint(fields=["edition", "profile"], name="edition_translator_once")]
+
+
+class Chapter(models.Model):
+    class State(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        PUBLISHED = "published", "Published"
+        HIDDEN = "hidden", "Hidden"
+
+    edition = models.ForeignKey(Edition, on_delete=models.CASCADE, related_name="chapters")
+    # The same number in another edition is the same chapter. A prologue is chapter 0.
+    number = models.PositiveIntegerField(validators=[MaxValueValidator(100_000)])
+    title = models.CharField(max_length=200, blank=True)
+    state = models.CharField(max_length=10, choices=State.choices, default=State.DRAFT)
+    published_at = models.DateTimeField(null=True, blank=True, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["number"]
+        constraints = [models.UniqueConstraint(fields=["edition", "number"], name="chapter_number_once")]
+
+    def save(self, *args, **kwargs):
+        if self.state == self.State.PUBLISHED and self.published_at is None:
+            self.published_at = timezone.now()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.number}. {self.title}"
+
+
+class Paragraph(models.Model):
+    """The ID never changes, because comments belong to it. The editor makes it for a new paragraph."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE, related_name="paragraphs")
+    position = models.PositiveIntegerField()
+    # Plain text. **bold** and *italic*, and a real star is written \*.
+    text = models.TextField(max_length=10_000)
+    comment_count = models.PositiveIntegerField(default=0)
+    # Deleted by the author, but kept because it has comments.
+    is_removed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["position"]
+
+    def __str__(self):
+        return self.text[:50]

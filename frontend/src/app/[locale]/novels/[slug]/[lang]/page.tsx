@@ -72,6 +72,9 @@ export default async function NovelPage({ params }: Props) {
       <p lang={lang} className={styles.synopsis}>
         {edition.synopsis}
       </p>
+      <p className={styles.translate}>
+        <Link href={`/works/new?novel=${slug}`}>{t("translate")}</Link>
+      </p>
     </>
   );
 }
