@@ -9,18 +9,18 @@ Access: **G** guest, **U** logged-in user, **V** verified user, **O** edition ow
 
 | Method and path | Access | What it does |
 |---|---|---|
-| POST `/auth/register` | G | Create account and profile, send verification email |
+| POST `/auth/register` | G | Create account, log in, send verification email. Milestone 2 adds the profile |
 | POST `/auth/verify-email` | G | Confirm the email with the link's token |
 | POST `/auth/verify-email/resend` | U | Send the link again |
 | POST `/auth/login` | G | Return access token, set refresh cookie |
-| POST `/auth/refresh` | G | New access token from the cookie |
+| POST `/auth/refresh` | G | New access token from the cookie. 204 for a guest |
 | POST `/auth/logout` | G | Revoke this login's refresh tokens, clear the cookie |
 | POST `/auth/password/forgot` | G | Send reset link. Same answer whether or not the email exists |
 | POST `/auth/password/reset` | G | Set a new password with the token |
 | POST `/auth/password/change` | U | Needs the current password |
 | POST `/auth/email/change` | U | Send a link to the new address |
 | POST `/auth/email/confirm` | G | Replace the old address |
-| GET, PATCH, DELETE `/me` | U | My account: view, change, delete |
+| GET, PATCH, DELETE `/me` | U | My account: view, change the site language, delete (delete comes in milestone 8) |
 | PATCH `/me/profile` | U | Display name, bio, picture |
 
 ## Profiles
@@ -103,9 +103,15 @@ Approving, rejecting, hiding, suspending and merging profiles happen in the Djan
 
 | Code | Meaning |
 |---|---|
-| 400 | Wrong data. The answer names each field |
+| 400 | Wrong data. The answer names each field (see below) |
 | 401 | Not logged in, or the token expired |
 | 403 | Logged in, but not allowed |
 | 404 | Not found. Also used for other people's drafts, so their existence stays private |
 | 409 | The chapter was changed in another tab, or that language is already published |
 | 429 | Too many requests |
+
+Errors contain codes, not sentences. The website turns each code into Uzbek, English or Russian (`Errors` in `frontend/messages`).
+
+```json
+{"code": "invalid", "fields": {"email": ["unique"], "password": ["password_too_short"]}}
+```

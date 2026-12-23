@@ -17,12 +17,12 @@
 Versions checked on 23 December 2026: DRF 3.18.3, PyJWT 2.15.1, Celery 5.7.0, drf-spectacular 0.30.0, Next.js 16.5.3, React 19.3.1.
 
 ```
-Browser -> Next.js -> Django API -> PostgreSQL
+Browser -> Next.js -> /api/v1 -> Django API -> PostgreSQL
                           |
                           +-> Redis -> Celery worker -> email, notifications
 ```
 
-**Hosting:** put the website and API on one main domain (`example.uz` and `api.example.uz`), so the login cookie works safely. Since March 2026 Uzbekistan's personal data law requires local storage only for some categories, such as biometric and genetic data, so foreign hosting looks possible. Confirm the conditions before launch.
+**Hosting:** put the website and the API on the same domain. `example.uz` is the website and `example.uz/api/v1` goes to Django. The browser then sees only one site, so the login cookie works without extra rules. Since March 2026 Uzbekistan's personal data law requires local storage only for some categories, such as biometric and genetic data, so foreign hosting looks possible. Confirm the conditions before launch.
 
 ## 2. Diagram
 
@@ -155,8 +155,8 @@ The save also sends the chapter's last known `updated_at`. If it is old, the ser
 - Each refresh gives a new refresh token and marks the old one as used.
 - If a used refresh token appears again, it was probably stolen, so the whole family is revoked and that login ends. Two tabs refreshing in the same few seconds are allowed.
 - Logout revokes the family of that login.
-- Old rows are deleted by a daily cleanup.
-- Changing or resetting the password revokes all refresh tokens of that user.
+- Old rows are deleted by `python manage.py clean_tokens`, which runs once a day on the server.
+- Every token carries a mark made from the user's password hash. When the password changes in any way, also in the admin panel, all older access and refresh tokens stop working at once.
 - A suspended user (`is_active` = false) is refused at the next request, not after the token expires.
 
 ## 6. Celery jobs

@@ -1,5 +1,6 @@
 """Django settings. Everything secret or machine-specific comes from .env."""
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -21,7 +22,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "corsheaders",
     "rest_framework",
     "drf_spectacular",
     "apps.core",
@@ -30,7 +30,6 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -75,15 +74,44 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Only these websites may call the API from a browser.
-CORS_ALLOWED_ORIGINS = env.list("FRONTEND_ORIGINS", default=[])
-CORS_ALLOW_CREDENTIALS = True
+# Login tokens. In production .env must give a key; it is not the same as SECRET_KEY.
+JWT_SECRET_KEY = env("JWT_SECRET_KEY", default=f"{SECRET_KEY}-jwt-for-development" if DEBUG else env.NOTSET)
+ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
+REFRESH_TOKEN_LIFETIME = timedelta(days=30)
+# Two open tabs may refresh with the same token within this time.
+REFRESH_TOKEN_REUSE_GRACE = timedelta(seconds=10)
+
+# Links in emails.
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000" if DEBUG else env.NOTSET)
+VERIFY_EMAIL_LIFETIME = timedelta(days=3)
+CHANGE_EMAIL_LIFETIME = timedelta(days=1)
+PASSWORD_RESET_TIMEOUT = 60 * 60  # seconds
+
+# In development, emails are printed in the backend terminal.
+vars().update(env.email_url("EMAIL_URL", default="consolemail://" if DEBUG else env.NOTSET))
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="MyWebNovel <noreply@localhost>")
 
 REST_FRAMEWORK = {
-    # Our own JWT authentication class is added here in milestone 1.
-    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["apps.accounts.authentication.JWTAuthentication"],
     # Closed by default: each public endpoint must say that it is public.
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    # JSON only. Other websites cannot send us a form in a visitor's name.
+    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "EXCEPTION_HANDLER": "apps.core.errors.exception_handler",
+    # How many of our own servers stand in front of Django. With 0, the
+    # X-Forwarded-For header is ignored, so visitors cannot fake their address.
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=0),
+    "DEFAULT_THROTTLE_RATES": {
+        "register": "20/hour",
+        "login": "30/minute",
+        "login-email": "5/minute",
+        "refresh": "60/minute",
+        "send-email": "10/hour",
+        "forgot-email": "3/hour",
+        "email-link": "30/minute",
+        "check-password": "10/minute",
+    },
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 

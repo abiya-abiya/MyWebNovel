@@ -5,7 +5,8 @@ services:
     environment:
       POSTGRES_DB: mywebnovel
       POSTGRES_USER: mywebnovel
-      POSTGRES_PASSWORD: mywebnovel
+      # No password: the database is only open to this computer (see ports).
+      POSTGRES_HOST_AUTH_METHOD: trust
     ports:
       # 5433 on your computer, so it does not clash with another PostgreSQL.
       - "127.0.0.1:5433:5432"

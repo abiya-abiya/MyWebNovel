@@ -4,8 +4,8 @@ One milestone at a time. Each ends with something that works, and the next start
 
 | # | Milestone | Build | Done when |
 |---|---|---|---|
-| 0 | Setup | Two folders (`backend`, `frontend`), PostgreSQL in Docker, custom User model, tests on GitHub, interface text in three language files from the first page | An empty site opens in Uzbek, English and Russian and talks to the API |
-| 1 | Accounts | Register, verify, login, refresh, logout, reset, change email and password | A new person can register, forget their password and get back in |
+| 0 (built) | Setup | Two folders (`backend`, `frontend`), PostgreSQL in Docker, custom User model, tests on GitHub, interface text in three language files from the first page | An empty site opens in Uzbek, English and Russian and talks to the API |
+| 1 (built) | Accounts | Register, verify, login, refresh, logout, reset, change email and password | A new person can register, forget their password and get back in |
 | 2 | People and novels | Profiles, genres, languages, novels, editions, authors, translators | Clicking an author's name shows all their works |
 | 3 | Writing | My works, chapter editor, paragraph IDs, draft and publish | Every row of the paragraph table in 02 has a passing test |
 | 4 | Approval | Submit, approve, reject, rights basis, hide | Nothing becomes public without approval, tested by trying to go around it |

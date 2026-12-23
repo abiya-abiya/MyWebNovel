@@ -3,7 +3,9 @@
     "name": "MyWebNovel",
     "description": "Veb-romanlarni oʻqing, yozing va tarjima qiling."
   },
-  "LanguageSwitch": { "label": "Sayt tili" },
+  "LanguageSwitch": {
+    "label": "Sayt tili"
+  },
   "Home": {
     "title": "Veb-romanlarni oʻqing, yozing va tarjima qiling",
     "text": "Sayt hozir tayyorlanmoqda. Birinchi romanlar tez orada chiqadi.",
@@ -14,5 +16,100 @@
     "title": "Sahifa topilmadi",
     "text": "Bu manzilda hech narsa yoʻq yoki sahifa oʻchirilgan.",
     "home": "Bosh sahifaga qaytish"
+  },
+  "AccountMenu": {
+    "label": "Hisob",
+    "login": "Kirish",
+    "register": "Roʻyxatdan oʻtish"
+  },
+  "Form": {
+    "email": "Email",
+    "newEmail": "Yangi email",
+    "username": "Foydalanuvchi nomi",
+    "usernameHint": "3–30 ta belgi: lotin harflari, raqamlar va _",
+    "password": "Parol",
+    "currentPassword": "Joriy parol",
+    "newPassword": "Yangi parol",
+    "passwordHint": "Kamida 8 ta belgi",
+    "show": "Koʻrsatish",
+    "hide": "Yashirish"
+  },
+  "Login": {
+    "title": "Kirish",
+    "submit": "Kirish",
+    "forgot": "Parolni unutdingizmi?",
+    "register": "Hisob yaratish"
+  },
+  "Register": {
+    "title": "Roʻyxatdan oʻtish",
+    "submit": "Hisob yaratish",
+    "login": "Hisobingiz bormi? Kiring"
+  },
+  "ForgotPassword": {
+    "title": "Parolni tiklash",
+    "text": "Emailingizni yozing. Yangi parol oʻrnatish uchun havola yuboramiz.",
+    "submit": "Havola yuborish",
+    "sent": "Agar bu email bilan hisob mavjud boʻlsa, unga havola yubordik. Spam papkasini ham tekshiring."
+  },
+  "ResetPassword": {
+    "title": "Yangi parol oʻrnatish",
+    "submit": "Parolni saqlash",
+    "done": "Parol oʻzgartirildi. Endi yangi parol bilan kiring.",
+    "login": "Kirish",
+    "again": "Yangi havola soʻrash"
+  },
+  "VerifyEmail": {
+    "title": "Emailni tasdiqlash",
+    "text": "Bu email sizniki ekanini tasdiqlash uchun tugmani bosing.",
+    "submit": "Emailni tasdiqlash",
+    "done": "Emailingiz tasdiqlandi.",
+    "home": "Bosh sahifaga oʻtish"
+  },
+  "ConfirmEmail": {
+    "title": "Yangi emailni tasdiqlash",
+    "text": "Hisobingiz emailini oʻzgartirish uchun tugmani bosing.",
+    "submit": "Emailni oʻzgartirish",
+    "done": "Emailingiz oʻzgartirildi. Endi yangi email bilan kiring.",
+    "home": "Bosh sahifaga oʻtish"
+  },
+  "Account": {
+    "title": "Hisobim",
+    "verifyTitle": "Emailingizni tasdiqlang",
+    "verifyText": "{email} manziliga havola yubordik. Izoh yozish va roman chop etish uchun uni oching.",
+    "resend": "Qayta yuborish",
+    "resendDone": "Yangi havola yuborildi.",
+    "resendFailed": "Yuborib boʻlmadi. Birozdan keyin qayta urinib koʻring.",
+    "passwordTitle": "Parolni oʻzgartirish",
+    "passwordSubmit": "Parolni saqlash",
+    "passwordDone": "Parol oʻzgartirildi. Boshqa qurilmalarda hisobingizdan chiqildi.",
+    "emailTitle": "Emailni oʻzgartirish",
+    "emailSubmit": "Tasdiqlash havolasini yuborish",
+    "emailDone": "Yangi manzilga havola yubordik. Uni ochmaguningizcha eski email qoladi.",
+    "logout": "Chiqish"
+  },
+  "Errors": {
+    "unknown": "Xatolik yuz berdi. Qayta urinib koʻring.",
+    "network": "Server javob bermayapti. Internetni tekshirib, qayta urinib koʻring.",
+    "server": "Serverda xatolik yuz berdi. Birozdan keyin qayta urinib koʻring.",
+    "throttled": "Urinishlar juda koʻp. Birozdan keyin qayta urinib koʻring.",
+    "token_not_valid": "Vaqt tugadi. Qaytadan kiring.",
+    "not_authenticated": "Vaqt tugadi. Qaytadan kiring.",
+    "link_not_valid": "Havola eskirgan yoki allaqachon ishlatilgan. Yangi havola soʻrang.",
+    "required": "Bu maydonni toʻldiring.",
+    "blank": "Bu maydonni toʻldiring.",
+    "wrong_login": "Email yoki parol notoʻgʻri.",
+    "wrong_password": "Parol notoʻgʻri.",
+    "unique": "Bu email yoki foydalanuvchi nomi band.",
+    "email_invalid": "Emailni toʻgʻri yozing, masalan: ism@example.com.",
+    "email_unique": "Bu email bilan hisob allaqachon bor.",
+    "username_invalid": "Faqat lotin harflari, raqamlar va _ belgisidan foydalaning.",
+    "username_min_length": "Kamida 3 ta belgi yozing.",
+    "username_max_length": "Koʻpi bilan 30 ta belgi yozing.",
+    "username_unique": "Bu nom band. Boshqasini tanlang.",
+    "password_too_short": "Parol kamida 8 ta belgidan iborat boʻlsin.",
+    "password_too_common": "Bu parol juda oson topiladi. Boshqasini tanlang.",
+    "password_entirely_numeric": "Parol faqat raqamlardan iborat boʻlmasin.",
+    "password_too_similar": "Parol email yoki foydalanuvchi nomiga oʻxshamasin.",
+    "max_length": "Matn juda uzun."
   }
 }

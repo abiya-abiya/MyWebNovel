@@ -5,6 +5,9 @@
   --muted: light-dark(#5a666d, #9aa6ad);
   --soft: light-dark(#edf1f3, #242b30);
   --line: light-dark(#dbe1e4, #2d353a);
+  --control: light-dark(#7d8a91, #6b7880);
+  --action: light-dark(#0b6b4f, #58c79f);
+  --on-action: light-dark(#ffffff, #0d1a15);
   --good: light-dark(#0b6b4f, #58c79f);
   --bad: light-dark(#a8321f, #f09483);
 }
@@ -19,6 +22,10 @@ body {
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   line-height: 1.6;
+}
+
+a {
+  color: var(--good);
 }
 
 :focus-visible {

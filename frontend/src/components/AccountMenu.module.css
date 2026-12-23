@@ -1,0 +1,35 @@
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+}
+
+.link,
+.button {
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.375rem;
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--soft);
+}
+
+.button {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+/* Small phones: keep the site name and both links on one line. */
+@media (max-width: 26rem) {
+  .link,
+  .button {
+    padding: 0.625rem 0.5rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+}

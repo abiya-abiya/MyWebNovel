@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.db import models
@@ -66,3 +68,19 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.username
+
+
+class RefreshToken(models.Model):
+    """One long login token. The token itself is never stored, only its ID."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="refresh_tokens")
+    jti = models.UUIDField(unique=True, default=uuid.uuid4, editable=False)
+    # Every refresh makes a new token in the same family. One family is one login.
+    family = models.UUIDField(db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(db_index=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.user} {self.created_at:%Y-%m-%d %H:%M}"

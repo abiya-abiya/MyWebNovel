@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { AccountMenu } from "@/components/AccountMenu";
+import { AuthProvider } from "@/components/AuthProvider";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -17,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "Site" });
-  return { title: t("name"), description: t("description") };
+  return { title: { default: t("name"), template: `%s | ${t("name")}` }, description: t("description") };
 }
 
 export default async function SiteLayout({ children, params }: Props) {
@@ -30,13 +32,16 @@ export default async function SiteLayout({ children, params }: Props) {
     <html lang={locale}>
       <body>
         <NextIntlClientProvider>
-          <header className={styles.header}>
-            <Link href="/" className={styles.name}>
-              {t("name")}
-            </Link>
-            <LanguageSwitch />
-          </header>
-          <main className={styles.main}>{children}</main>
+          <AuthProvider>
+            <header className={styles.header}>
+              <Link href="/" className={styles.name}>
+                {t("name")}
+              </Link>
+              <AccountMenu />
+              <LanguageSwitch />
+            </header>
+            <main className={styles.main}>{children}</main>
+          </AuthProvider>
         </NextIntlClientProvider>
       </body>
     </html>

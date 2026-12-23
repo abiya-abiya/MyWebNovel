@@ -3,7 +3,9 @@
     "name": "MyWebNovel",
     "description": "Read, write and translate web novels."
   },
-  "LanguageSwitch": { "label": "Site language" },
+  "LanguageSwitch": {
+    "label": "Site language"
+  },
   "Home": {
     "title": "Read, write and translate web novels",
     "text": "The site is being built. The first novels will appear soon.",
@@ -14,5 +16,100 @@
     "title": "Page not found",
     "text": "There is nothing at this address, or the page was removed.",
     "home": "Back to the home page"
+  },
+  "AccountMenu": {
+    "label": "Account",
+    "login": "Log in",
+    "register": "Register"
+  },
+  "Form": {
+    "email": "Email",
+    "newEmail": "New email",
+    "username": "Username",
+    "usernameHint": "3–30 characters: Latin letters, numbers and _",
+    "password": "Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordHint": "At least 8 characters",
+    "show": "Show",
+    "hide": "Hide"
+  },
+  "Login": {
+    "title": "Log in",
+    "submit": "Log in",
+    "forgot": "Forgot your password?",
+    "register": "Create an account"
+  },
+  "Register": {
+    "title": "Register",
+    "submit": "Create account",
+    "login": "Already have an account? Log in"
+  },
+  "ForgotPassword": {
+    "title": "Reset your password",
+    "text": "Enter your email. We will send you a link to set a new password.",
+    "submit": "Send link",
+    "sent": "If an account uses this email, we have sent it a link. Check your spam folder too."
+  },
+  "ResetPassword": {
+    "title": "Set a new password",
+    "submit": "Save password",
+    "done": "Your password was changed. Log in with the new one.",
+    "login": "Log in",
+    "again": "Ask for a new link"
+  },
+  "VerifyEmail": {
+    "title": "Confirm your email",
+    "text": "Press the button to confirm that this email is yours.",
+    "submit": "Confirm email",
+    "done": "Your email is confirmed.",
+    "home": "Go to the home page"
+  },
+  "ConfirmEmail": {
+    "title": "Confirm your new email",
+    "text": "Press the button to change the email of your account.",
+    "submit": "Change email",
+    "done": "Your email was changed. Use the new one to log in.",
+    "home": "Go to the home page"
+  },
+  "Account": {
+    "title": "My account",
+    "verifyTitle": "Confirm your email",
+    "verifyText": "We sent a link to {email}. Open it so you can comment and publish.",
+    "resend": "Send again",
+    "resendDone": "We sent a new link.",
+    "resendFailed": "We could not send it. Try again in a little while.",
+    "passwordTitle": "Change password",
+    "passwordSubmit": "Save password",
+    "passwordDone": "Your password was changed. Other devices were logged out.",
+    "emailTitle": "Change email",
+    "emailSubmit": "Send confirmation link",
+    "emailDone": "We sent a link to the new address. Your old email stays until you open it.",
+    "logout": "Log out"
+  },
+  "Errors": {
+    "unknown": "Something went wrong. Try again.",
+    "network": "The server is not answering. Check your internet and try again.",
+    "server": "The server had a problem. Try again in a little while.",
+    "throttled": "Too many tries. Wait a little and try again.",
+    "token_not_valid": "Your session has ended. Log in again.",
+    "not_authenticated": "Your session has ended. Log in again.",
+    "link_not_valid": "This link is old or was already used. Ask for a new one.",
+    "required": "Fill in this field.",
+    "blank": "Fill in this field.",
+    "wrong_login": "Wrong email or password.",
+    "wrong_password": "Wrong password.",
+    "unique": "This email or username is taken.",
+    "email_invalid": "Enter a correct email, such as name@example.com.",
+    "email_unique": "An account with this email already exists.",
+    "username_invalid": "Use only Latin letters, numbers and _.",
+    "username_min_length": "Use at least 3 characters.",
+    "username_max_length": "Use 30 characters or fewer.",
+    "username_unique": "This username is taken. Choose another one.",
+    "password_too_short": "Use at least 8 characters.",
+    "password_too_common": "This password is too easy to guess. Choose another one.",
+    "password_entirely_numeric": "Do not use only numbers.",
+    "password_too_similar": "Choose a password that is not like your email or username.",
+    "max_length": "This text is too long."
   }
 }
